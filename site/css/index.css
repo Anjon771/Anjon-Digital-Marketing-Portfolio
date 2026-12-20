@@ -2465,3 +2465,14 @@ body.light-mode .cta-combos { background: rgba(255, 255, 255, 0.6); }
 }
 
 #portfolio,#testimonials,#resume,#skills{content-visibility:auto;contain-intrinsic-size:auto 900px}
+
+/* Mobile header: keep theme toggle + Hire Me together on the right, evenly spaced */
+@media (max-width: 1023px) {
+  #header .container { gap: 12px; }
+  #header .nav { margin-left: auto; justify-content: flex-end; align-items: center; gap: 10px; }
+  #header .theme-toggle { flex: none; }
+}
+@media (max-width: 380px) {
+  #header .nav { gap: 6px; }
+  #header .btn-sm { padding: 0.5rem 0.9rem; }
+}
