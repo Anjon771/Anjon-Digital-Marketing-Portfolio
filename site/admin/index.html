@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login-box" autocomplete="off">
+      <h1>Admin</h1>
+      <p class="muted" id="login-note">Enter your admin password.</p>
+      <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Log in</button>
+      <p id="login-err" class="err" role="alert"></p>
+      <div id="setup" class="setup" hidden>
+        <strong>Password not set up yet.</strong>
+        <p>In Netlify go to <em>Site configuration → Environment variables</em>, add a variable named <code>ADMIN_PASSWORD</code> with the password you want, then redeploy the site. Until then the admin stays locked.</p>
+      </div>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="top">
+      <strong class="brand">Site admin</strong>
+      <span id="status" class="muted"></span>
+      <span class="grow"></span>
+      <div class="seg" id="device"><button data-w="100%" class="on" title="Desktop">Desktop</button><button data-w="390px" title="Phone">Phone</button></div>
+      <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
+      <button class="btn" id="discard">Discard</button>
+      <button class="btn primary" id="save">Save &amp; publish</button>
+      <button class="btn" id="logout">Log out</button>
+    </header>
+    <div class="main">
+      <aside class="side">
+        <nav class="tabs" id="tabs"></nav>
+        <div class="panel" id="panel"></div>
+      </aside>
+      <section class="preview"><iframe id="frame" title="Site preview"></iframe></section>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/js/theme.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

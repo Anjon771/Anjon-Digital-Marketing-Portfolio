@@ -1,0 +1,533 @@
+/* ============================================================
+   MAIN.JS — Portfolio Website Interactive Functionality
+   ============================================================ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Check for reduced motion preference
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==========================================================
+     1. STICKY HEADER — background solidifies on scroll
+     ========================================================== */
+  const header = document.getElementById('header');
+  let lastScrollY = 0;
+
+  function handleHeaderScroll() {
+    const scrollY = window.scrollY;
+    if (scrollY > 50) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+    lastScrollY = scrollY;
+  }
+
+  window.addEventListener('scroll', handleHeaderScroll, { passive: true });
+  handleHeaderScroll(); // Initial check
+
+  /* ==========================================================
+     2. MOBILE MENU — hamburger toggle
+     ========================================================== */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const mobileLinks = mobileMenu.querySelectorAll('.nav-link, .btn');
+
+  function toggleMobileMenu() {
+    const isOpen = mobileMenu.classList.contains('open');
+    hamburger.classList.toggle('active');
+    mobileMenu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', !isOpen);
+    document.body.style.overflow = isOpen ? '' : 'hidden';
+  }
+
+  hamburger.addEventListener('click', toggleMobileMenu);
+
+  mobileLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      if (mobileMenu.classList.contains('open')) {
+        toggleMobileMenu();
+      }
+    });
+  });
+
+  // Close on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+      toggleMobileMenu();
+    }
+  });
+
+  /* ==========================================================
+     2b. THEME TOGGLE — dark / light mode switch
+     ========================================================== */
+  const themeToggle = document.getElementById('theme-toggle');
+  const THEME_STORAGE_KEY = 'anjon-theme';
+
+  function applyTheme(theme) {
+    document.body.classList.toggle('light-mode', theme === 'light');
+  }
+
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme) {
+    applyTheme(savedTheme);
+  } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+    applyTheme('light');
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light-mode');
+      localStorage.setItem(THEME_STORAGE_KEY, isLight ? 'light' : 'dark');
+    });
+  }
+
+  /* ==========================================================
+     3. SMOOTH SCROLLING — anchor links
+     ========================================================== */
+  document.addEventListener('click', function (e) {
+    const anchor = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!anchor) return;
+    const targetId = anchor.getAttribute('href');
+    if (!targetId || targetId === '#') return;
+    let targetElement = null;
+    try { targetElement = document.querySelector(targetId); } catch (err) { return; }
+    if (targetElement) {
+      e.preventDefault();
+      const headerHeight = header ? header.offsetHeight : 0;
+      const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - headerHeight;
+      window.scrollTo({ top: targetPosition, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+  });
+
+  /* ==========================================================
+     4. SCROLL SPY — active nav link based on visible section
+     ========================================================== */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-list .nav-link');
+
+  function updateActiveNavLink() {
+    const scrollPosition = window.scrollY + header.offsetHeight + 100;
+    let currentSectionId = null;
+
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.offsetHeight;
+
+      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+        currentSectionId = section.getAttribute('id');
+      }
+    });
+
+    // Only update the active link if the current section actually has a
+    // matching nav item (e.g. "testimonials" doesn't have one) — otherwise
+    // leave the previous active link highlighted instead of clearing all of them.
+    if (currentSectionId) {
+      const hasMatchingLink = Array.from(navLinks).some(
+        link => link.getAttribute('href') === `#${currentSectionId}`
+      );
+
+      if (hasMatchingLink) {
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${currentSectionId}`);
+        });
+      }
+    }
+  }
+
+  window.addEventListener('scroll', updateActiveNavLink, { passive: true });
+
+  /* ==========================================================
+     5. SCROLL REVEAL ANIMATIONS — fade-up on scroll
+     ========================================================== */
+  const revealElements = document.querySelectorAll('.reveal');
+
+  if (!prefersReducedMotion) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+  } else {
+    // If reduced motion, show everything immediately
+    revealElements.forEach(el => el.classList.add('in-view'));
+  }
+
+  /* ==========================================================
+     6. STAT COUNTERS — count-up animation
+     ========================================================== */
+  const statNumbers = document.querySelectorAll('.stat-number');
+  let statsAnimated = false;
+
+  function animateCounters() {
+    if (statsAnimated) return;
+    statsAnimated = true;
+
+    statNumbers.forEach(stat => {
+      const rawTarget = stat.getAttribute('data-target');
+      const target = parseFloat(rawTarget);
+      const decimals = rawTarget.includes('.') ? rawTarget.split('.')[1].length : 0;
+      const suffix = stat.getAttribute('data-suffix') || '+';
+      const duration = 2000; // 2 seconds
+      const step = target / (duration / 16); // 60fps
+
+      let current = 0;
+
+      if (prefersReducedMotion) {
+        stat.textContent = target.toFixed(decimals) + suffix;
+        return;
+      }
+
+      function updateCounter() {
+        current += step;
+        if (current < target) {
+          stat.textContent = current.toFixed(decimals);
+          requestAnimationFrame(updateCounter);
+        } else {
+          stat.textContent = target.toFixed(decimals) + suffix;
+        }
+      }
+
+      updateCounter();
+    });
+  }
+
+  // Observe the stats section
+  const statsGrid = document.querySelector('.stats-grid');
+  if (statsGrid) {
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounters();
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    statsObserver.observe(statsGrid);
+  }
+
+  /* ==========================================================
+     7. SKILL BARS — fill animation on scroll
+     ========================================================== */
+  const skillFills = document.querySelectorAll('.skill-fill');
+
+  if (!prefersReducedMotion) {
+    const skillObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          // Stagger the animation
+          setTimeout(() => {
+            entry.target.classList.add('animated');
+          }, index * 100);
+          skillObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    skillFills.forEach(fill => skillObserver.observe(fill));
+  } else {
+    skillFills.forEach(fill => fill.classList.add('animated'));
+  }
+
+  /* ==========================================================
+     8. PORTFOLIO FILTER — category tabs
+     ========================================================== */
+  const filterBar = document.querySelector('.filter-tabs');
+
+  if (filterBar) filterBar.addEventListener('click', (e) => {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab) return;
+    const filterTabs = filterBar.querySelectorAll('.filter-tab');
+    const projectCards = document.querySelectorAll('.project-card');
+    filterTabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const filter = tab.getAttribute('data-filter');
+    projectCards.forEach(card => {
+      const category = card.getAttribute('data-category');
+      if (filter === 'all' || category === filter) {
+        card.classList.remove('hidden');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          });
+        });
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+
+  /* ==========================================================
+     9. TESTIMONIAL CAROUSEL — auto-rotate + dots
+     ========================================================== */
+  const track = document.getElementById('testimonial-track');
+  const dots = document.querySelectorAll('.carousel-dot');
+  const carousel = document.getElementById('testimonial-carousel');
+  let currentSlide = 0;
+  let autoplayInterval;
+  const totalSlides = dots.length;
+
+  function goToSlide(index) {
+    currentSlide = index;
+    if (track) {
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+    }
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentSlide);
+    });
+  }
+
+  function nextSlide() {
+    goToSlide((currentSlide + 1) % totalSlides);
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    autoplayInterval = setInterval(nextSlide, 5000);
+  }
+
+  function stopAutoplay() {
+    if (autoplayInterval) {
+      clearInterval(autoplayInterval);
+    }
+  }
+
+  // Dot click navigation
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      const slideIndex = parseInt(dot.getAttribute('data-slide'));
+      goToSlide(slideIndex);
+      startAutoplay(); // Reset autoplay timer
+    });
+  });
+
+  // Pause on hover
+  if (carousel) {
+    carousel.addEventListener('mouseenter', stopAutoplay);
+    carousel.addEventListener('mouseleave', startAutoplay);
+
+    // Touch/swipe support
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    carousel.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      stopAutoplay();
+    }, { passive: true });
+
+    carousel.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          // Swipe left → next
+          goToSlide((currentSlide + 1) % totalSlides);
+        } else {
+          // Swipe right → prev
+          goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+        }
+      }
+
+      startAutoplay();
+    }, { passive: true });
+  }
+
+  // Start autoplay
+  startAutoplay();
+
+  /* ==========================================================
+     10. CONTACT FORM — validation + submission
+     ========================================================== */
+  const contactForm = document.getElementById('contact-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const formMessage = document.getElementById('form-message');
+  const successWrapper = document.getElementById('success-wrapper');
+  const resetFormBtn = document.getElementById('btn-reset-form');
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // Check honeypot
+      const honeypot = document.getElementById('hp-website');
+      if (honeypot && honeypot.value !== '') {
+        // Bot detected, silently ignore
+        return;
+      }
+
+      // Reset errors
+      clearFormErrors();
+
+      // Get values
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      let isValid = true;
+
+      // Validate name
+      if (!name) {
+        showFieldError('contact-name', 'name-error');
+        isValid = false;
+      }
+
+      // Validate email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+        showFieldError('contact-email', 'email-error');
+        isValid = false;
+      }
+
+      // Validate message
+      if (!message || message.length < 10) {
+        showFieldError('contact-message', 'message-error');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      // Show loading state
+      submitBtn.classList.add('loading');
+      submitBtn.querySelector('.btn-text').textContent = 'Sending...';
+
+      // Send the message for real. FormSubmit forwards it to FORM_EMAIL.
+      // The very first submission sends an activation email to that address:
+      // click "Activate Form" in it once, then every message arrives normally.
+      const FORM_EMAIL = 'anjonbarua771@gmail.com';
+      const services = Array.from(document.querySelectorAll('.project-tag.selected'))
+        .map(tag => tag.getAttribute('data-tag'));
+      const payload = {
+        name: name,
+        email: email,
+        subject: document.getElementById('contact-subject').value.trim() || 'New project inquiry',
+        budget: document.getElementById('contact-budget').value,
+        services: services.join(', ') || 'Not specified',
+        message: message,
+        _subject: 'New project inquiry from ' + name,
+        _template: 'table',
+        _captcha: 'false',
+        _honey: document.getElementById('hp-website').value
+      };
+
+      fetch('https://formsubmit.co/ajax/' + FORM_EMAIL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json().then(data => ({ ok: res.ok, data: data })))
+        .then(({ ok, data }) => {
+          if (!ok || String(data.success) !== 'true') throw new Error(data.message || 'Send failed');
+          contactForm.reset();
+          document.querySelectorAll('.project-tag.selected').forEach(tag => {
+            tag.classList.remove('selected');
+          });
+          // Show the checkmark success panel in place of the form
+          contactForm.style.display = 'none';
+          if (successWrapper) successWrapper.classList.add('visible');
+        })
+        .catch(() => {
+          if (formMessage) {
+            formMessage.className = 'form-message error-msg';
+            formMessage.innerHTML = 'Sorry, your message could not be sent. Please email <a href="mailto:' + FORM_EMAIL + '">' + FORM_EMAIL + '</a> or <a href="https://wa.link/rfzp5w" target="_blank" rel="noopener noreferrer">message me on WhatsApp</a>.';
+            formMessage.style.display = 'block';
+          }
+        })
+        .finally(() => {
+          submitBtn.classList.remove('loading');
+          submitBtn.querySelector('.btn-text').textContent = 'Send Message';
+        });
+    });
+  }
+
+  // "Send Another Message" — return from the success panel back to the form
+  if (resetFormBtn) {
+    resetFormBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (successWrapper) successWrapper.classList.remove('visible');
+      if (contactForm) contactForm.style.display = '';
+    });
+  }
+
+  function showFieldError(fieldId, errorId) {
+    const field = document.getElementById(fieldId);
+    const error = document.getElementById(errorId);
+    if (field) field.classList.add('error');
+    if (error) error.classList.add('visible');
+  }
+
+  function clearFormErrors() {
+    document.querySelectorAll('.form-input, .form-textarea').forEach(input => {
+      input.classList.remove('error');
+    });
+    document.querySelectorAll('.form-error').forEach(error => {
+      error.classList.remove('visible');
+    });
+    if (formMessage) {
+      formMessage.style.display = 'none';
+      formMessage.className = 'form-message';
+    }
+  }
+
+  // Clear individual field errors on input
+  document.querySelectorAll('.form-input, .form-textarea').forEach(input => {
+    input.addEventListener('input', function () {
+      this.classList.remove('error');
+      const errorEl = this.parentNode.querySelector('.form-error');
+      if (errorEl) errorEl.classList.remove('visible');
+    });
+  });
+
+  /* ==========================================================
+     10b. PROJECT TYPE TAGS — multi-select toggle
+     ========================================================== */
+  document.querySelectorAll('.project-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      tag.classList.toggle('selected');
+    });
+  });
+
+  /* ==========================================================
+     11. SERVICE CTA — pre-fill contact subject
+     ========================================================== */
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest ? e.target.closest('[data-service]') : null;
+    if (!btn) return;
+    const service = btn.getAttribute('data-service');
+    const tagName = btn.getAttribute('data-service-tag');
+    if (tagName) {
+      document.querySelectorAll('.project-tag').forEach(t => {
+        if (t.getAttribute('data-tag') === tagName) t.classList.add('selected');
+      });
+    }
+    const subjectField = document.getElementById('contact-subject');
+    if (subjectField && service) {
+      setTimeout(() => {
+        subjectField.value = service;
+        subjectField.focus();
+      }, 800);
+    }
+  });
+
+  /* ==========================================================
+     12. CURRENT YEAR — footer copyright
+     ========================================================== */
+  const yearSpan = document.querySelector('.footer-copyright');
+  if (yearSpan) {
+    const currentYear = new Date().getFullYear();
+    yearSpan.innerHTML = yearSpan.innerHTML.replace('2026', currentYear);
+  }
+});

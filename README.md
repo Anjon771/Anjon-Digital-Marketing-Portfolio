@@ -1,2 +1,67 @@
-# Anjon-Digital-Marketing-Portfolio
-Anjon-Digital-Marketing-Portfolio
+# Your website + password-protected admin panel
+
+Only you can open `/admin`. You log in with a password that **you** choose and store in Netlify.
+The password is never written in any file of this project.
+
+## 1. Put the site on GitHub and Netlify (once)
+
+```powershell
+cd path\to\this\folder
+git init
+git add .
+git commit -m "Site with admin panel"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+In Netlify: **Add new site → Import an existing project → GitHub →** pick the repo.
+Build settings are read from `netlify.toml` (publish folder `site`, functions folder `netlify/functions`). Click **Deploy**.
+
+## 2. Set your admin password (required)
+
+Netlify → your site → **Site configuration → Environment variables → Add a variable**
+
+| Key | Value |
+|---|---|
+| `ADMIN_PASSWORD` | the password you want (10+ characters, not used anywhere else) |
+| `SESSION_SECRET` (optional) | any long random text |
+
+Then **Deploys → Trigger deploy → Deploy site**.
+If `ADMIN_PASSWORD` is missing the admin stays locked and shows a setup message.
+
+## 3. Use the admin
+
+Open `https://YOUR-SITE/admin` and log in.
+
+* **Edit** – click any text, button, link or image in the live preview and change it (text, link, colour, size, animation, hide/delete). Show, hide, move or add whole sections.
+* **Design** – colours, fonts, button shape/colour/hover, scroll animations, card hover, custom CSS.
+* **Projects** – add, edit, delete, re-order projects, upload screenshots.
+* **Pages** – create new pages (`/p/your-page`) from blocks: heading, text, image, buttons (with colours and animation), cards, call-to-action, video, custom HTML.
+* **Menu & more** – extra menu links, site title/description, uploaded images, earlier versions (last 20 saves are kept).
+
+Press **Save & publish**. Changes appear on the live site within about 30 seconds.
+
+## Test on your computer (optional)
+
+```powershell
+npm install
+$env:ADMIN_PASSWORD="test-password-123"
+node dev-server.mjs
+```
+Open http://127.0.0.1:8888/admin . Local data is kept in the `.data` folder.
+
+## Security notes
+
+* The password is checked on the server; the login is rate-limited (5 wrong tries = 15 minute lock) and the session cookie is HttpOnly, SameSite=Strict, valid 12 hours.
+* All save/upload requests need the login cookie. Nobody else can change the site.
+* "Custom HTML" blocks and "Custom CSS" run on your site, so only paste code you trust.
+* Change the password any time by editing `ADMIN_PASSWORD` in Netlify and redeploying (this logs everyone out).
+
+## Good to know
+
+* This needs **Netlify** (it uses Netlify Functions and Blobs). On other hosts the site still works, but `/admin` will not.
+* Pages you create are drawn in the browser, so Google sees them a little later than the home page.
+* Your 99 portfolio projects are pre-loaded from `site/content.default.json`; edit or delete them in the admin (Projects tab). Until you first press Save they come from that file.
+* Images you upload are resized to max 1800 px and must be under 4 MB.
+* The contact form still sends through FormSubmit (activate it once with the email it sends you).
