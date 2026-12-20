@@ -2515,5 +2515,7 @@ img, svg, video, iframe { max-width: 100%; }
 .hero-visual .floating-card{font-size:.7rem;padding:.6rem .85rem;left:auto;right:0;top:auto;bottom:-84px;max-width:none;width:max-content;white-space:nowrap}
 @media (min-width:1024px) and (max-width:1399px){.hero-visual .floating-card{font-size:.62rem;padding:.5rem .7rem;bottom:-78px}}
 
-/* code card removed so the photo is fully clear */
-.hero-visual .floating-card{display:none !important}
+/* code card: small, beside the photo (right edge only) so the face stays clear */
+.hero-visual .floating-card{display:block;font-size:.64rem;padding:.55rem .75rem;left:auto;right:-60px;top:50px;bottom:auto;max-width:none;width:max-content;white-space:nowrap}
+@media (min-width:1200px) and (max-width:1399px){.hero-visual .floating-card{font-size:.58rem;right:-18px;padding:.45rem .6rem}}
+@media (max-width:1199px){.hero-visual .floating-card{display:none}}
