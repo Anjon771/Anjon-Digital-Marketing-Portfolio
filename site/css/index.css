@@ -2476,3 +2476,31 @@ body.light-mode .cta-combos { background: rgba(255, 255, 255, 0.6); }
   #header .nav { gap: 6px; }
   #header .btn-sm { padding: 0.5rem 0.9rem; }
 }
+
+/* ===== Responsive hardening: phones, tablets, laptops, large screens & TVs ===== */
+[class*="-grid"] > *, .contact-grid > *, .hero-content, .hero-visual { min-width: 0; }
+.contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+@media (max-width: 1023px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } }
+.contact-detail-item { min-width: 0; overflow-wrap: anywhere; }
+img, svg, video, iframe { max-width: 100%; }
+.floating-card { max-width: calc(100vw - 2rem); }
+.code-line { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .container { padding-left: 16px; padding-right: 16px; }
+  .btn-sm { white-space: nowrap; }
+}
+/* Footer social icons wrap on small phones */
+.social-icons { flex-wrap: wrap; justify-content: center; }
+.footer-grid, .footer-content, .footer-top { min-width: 0; }
+.footer-brand, .footer-social { min-width: 0; max-width: 100%; }
+/* Large desktop / TV: zoom the whole page so it does not look tiny */
+:root { --z: 1; }
+.hero { min-height: calc(100vh / var(--z)); }
+@media (min-width: 1800px) { :root { --z: 1.2; --container-max: 1320px; } html { zoom: 1.2; } }
+@media (min-width: 2400px) { :root { --z: 1.6; } html { zoom: 1.6; } }
+@media (min-width: 3200px) { :root { --z: 2.2; } html { zoom: 2.2; } }
+@media (max-width: 480px) {
+  .service-card { padding: 1.25rem; }
+  .service-card.service-card-cta { padding: 1.25rem; }
+  .service-card-cta .cta-combos, .service-card-cta [class*="combo"] { padding: 1rem; }
+}
