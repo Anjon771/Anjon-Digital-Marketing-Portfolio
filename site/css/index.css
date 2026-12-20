@@ -2514,3 +2514,6 @@ img, svg, video, iframe { max-width: 100%; }
 /* code card: small, tucked under the photo's bottom-right corner so the face stays clear */
 .hero-visual .floating-card{font-size:.7rem;padding:.6rem .85rem;left:auto;right:0;top:auto;bottom:-84px;max-width:none;width:max-content;white-space:nowrap}
 @media (min-width:1024px) and (max-width:1399px){.hero-visual .floating-card{font-size:.62rem;padding:.5rem .7rem;bottom:-78px}}
+
+/* code card removed so the photo is fully clear */
+.hero-visual .floating-card{display:none !important}
