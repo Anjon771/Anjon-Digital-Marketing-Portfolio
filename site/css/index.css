@@ -2483,7 +2483,7 @@ body.light-mode .cta-combos { background: rgba(255, 255, 255, 0.6); }
 @media (max-width: 1023px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } }
 .contact-detail-item { min-width: 0; overflow-wrap: anywhere; }
 img, svg, video, iframe { max-width: 100%; }
-.floating-card { max-width: calc(100vw - 2rem); }
+.floating-card { max-width: min(280px, calc(100vw - 2rem)); }
 .code-line { overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .container { padding-left: 16px; padding-right: 16px; }
@@ -2504,3 +2504,9 @@ img, svg, video, iframe { max-width: 100%; }
   .service-card.service-card-cta { padding: 1.25rem; }
   .service-card-cta .cta-combos, .service-card-cta [class*="combo"] { padding: 1rem; }
 }
+
+/* Code card sits at the bottom-left corner of the photo so it never covers the face */
+.hero-photo-wrapper .floating-card, .floating-card { right: auto; top: auto; left: -48px; bottom: -28px; }
+@media (min-width: 1024px) and (max-width: 1250px) { .floating-card { left: -20px; font-size: 0.8rem; max-width: 230px; } }
+.floating-card { width: max-content; white-space: nowrap; max-width: calc(100vw - 2rem); left: -64px; }
+@media (min-width: 1024px) and (max-width: 1250px) { .floating-card { left: -40px; font-size: 0.74rem; max-width: none; } }
