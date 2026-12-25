@@ -98,8 +98,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Scroll to a section, then check where the page stopped. If the layout moved
-  // meanwhile (images or fonts still loading), line it up again. Any touch,
-  // wheel or key press from the visitor ends the check.
+  // meanwhile (images or fonts still loading), line it up again. As soon as the
+  // visitor scrolls, the check ends. Far sections open at once: a long smooth
+  // scroll can be cut short on phones and leave the visitor halfway.
   let stopSettling = null;
   function goToSection(target, behavior) {
     if (stopSettling) stopSettling();
@@ -107,14 +108,14 @@ document.addEventListener('DOMContentLoaded', () => {
       target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0),
       document.documentElement.scrollHeight - window.innerHeight
     );
-    const events = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    const events = ['wheel', 'touchmove', 'keydown'];
     const started = performance.now();
     let lastY = -1, still = 0, corrections = 0;
     const timer = setInterval(() => {
       const y = window.scrollY;
       still = Math.abs(y - lastY) < 1 ? still + 1 : 0;
       lastY = y;
-      if (still >= 2 && Math.abs(wanted() - y) > 3 && corrections < 8) {
+      if (still >= 2 && Math.abs(wanted() - y) > 3 && corrections < 20) {
         corrections++;
         still = 0;
         window.scrollTo({ top: wanted(), behavior: 'instant' });
@@ -127,7 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
       stopSettling = null;
     };
     events.forEach(name => window.addEventListener(name, stopSettling, { passive: true }));
-    window.scrollTo({ top: wanted(), behavior: behavior });
+    const far = Math.abs(wanted() - window.scrollY) > window.innerHeight * 1.5;
+    window.scrollTo({ top: wanted(), behavior: far ? 'instant' : behavior });
   }
 
   // Page opened with a section in the address, e.g. /#contact
