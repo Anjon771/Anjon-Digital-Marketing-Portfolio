@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
-  <link rel="stylesheet" href="css/index.css?v=20261226e">
-  <link rel="stylesheet" href="css/cms.css?v=20261226e">
+  <link rel="stylesheet" href="css/index.css?v=20261226f">
+  <link rel="stylesheet" href="css/cms.css?v=20261226f">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -198,63 +198,91 @@
        ============================================================ -->
   <section class="about" id="about">
     <div class="container">
-      <div class="about-content">
-        <span class="eyebrow reveal">About Me</span>
-        <h2 class="about-heading reveal">Your digital growth partner, from AI to code</h2>
-        <p class="about-text reveal">
-          With 1.6+ years of experience in web development and digital marketing, I help businesses
-          build a stronger online presence with modern websites, e-commerce stores, AI-powered marketing
-          and smart automation, all planned together instead of by separate agencies.
-        </p>
-        <p class="about-text reveal">
-          Whether you need Meta ads with AI-made creative, a Shopify or WooCommerce store, a SaaS app or
-          booking system, or SEO and GEO so you show up on Google and in AI answers, I combine technical
-          skill with marketing know-how to deliver work that looks great and performs.
-        </p>
-        <a href="#services" class="btn btn-secondary reveal">
-          Explore My Services
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
+      <div class="ab-grid">
+        <div class="ab-head">
+          <span class="eyebrow reveal">About Me</span>
+          <h2 class="about-heading reveal">Your digital growth partner, from AI to code</h2>
+        </div>
+
+        <div class="ab-photo reveal">
+          <img src="assets/images/anjon-about.webp" alt="Anjon in a dark suit, arms folded" width="924" height="1100" loading="lazy" decoding="async">
+          <div class="ab-id">
+            <p class="ab-name">Anjon</p>
+            <p class="ab-role">AI Digital Marketer &amp; Web Developer</p>
+            <p class="ab-lang">Speaks Bangla, English and Hindi</p>
+          </div>
+        </div>
+
+        <div class="ab-body">
+          <p class="ab-lead reveal">For 1.6+ years I have built websites and run marketing for growing businesses. Your site, ads and automation are planned together by one person, not split between agencies.</p>
+          <ul class="ab-list">
+            <li class="ab-item reveal reveal-delay-1">
+              <span class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <div>
+                <h3 class="ab-title">Websites and online stores</h3>
+                <p class="ab-text">WordPress, Shopify, WooCommerce and custom web apps.</p>
+              </div>
+            </li>
+            <li class="ab-item reveal reveal-delay-2">
+              <span class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
+              <div>
+                <h3 class="ab-title">Ads and AI content</h3>
+                <p class="ab-text">Meta and Google ads, with images and videos made using AI.</p>
+              </div>
+            </li>
+            <li class="ab-item reveal reveal-delay-3">
+              <span class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11.5l2 2 4-4.5"/></svg></span>
+              <div>
+                <h3 class="ab-title">SEO, GEO and automation</h3>
+                <p class="ab-text">Get found on Google and in AI answers, and hand repeat work to AI.</p>
+              </div>
+            </li>
+          </ul>
+          <div class="ab-actions reveal">
+            <a href="#services" class="btn btn-primary">
+              Explore My Services
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="#portfolio" class="btn btn-secondary">See My Work</a>
+          </div>
+        </div>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card reveal reveal-delay-1">
+      <div class="stats-grid reveal">
+        <div class="stat-card">
           <div class="stat-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           </div>
           <div>
             <div class="stat-number" data-target="1.6">0</div>
-            <div class="stat-label">Years Experience</div>
+            <div class="stat-label">Years of experience</div>
           </div>
         </div>
-
-        <div class="stat-card reveal reveal-delay-2">
+        <div class="stat-card">
           <div class="stat-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </div>
           <div>
             <div class="stat-number" data-target="50">0</div>
-            <div class="stat-label">Projects Completed</div>
+            <div class="stat-label">Projects completed</div>
           </div>
         </div>
-
-        <div class="stat-card reveal reveal-delay-3">
+        <div class="stat-card">
           <div class="stat-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
           </div>
           <div>
             <div class="stat-number" data-target="30">0</div>
-            <div class="stat-label">Happy Clients</div>
+            <div class="stat-label">Happy clients</div>
           </div>
         </div>
-
-        <div class="stat-card reveal reveal-delay-4">
+        <div class="stat-card">
           <div class="stat-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           </div>
           <div>
             <div class="stat-number" data-target="100" data-suffix="%">0</div>
-            <div class="stat-label">Client Satisfaction</div>
+            <div class="stat-label">Client satisfaction</div>
           </div>
         </div>
       </div>
@@ -1782,9 +1810,9 @@
   </footer>
 
   <!-- JavaScript -->
-  <script src="js/theme.js?v=20261226e" defer></script>
-  <script src="js/vendor/lenis.min.js?v=20261226e" defer></script>
-  <script src="js/main.js?v=20261226e" defer></script>
-  <script src="js/cms.js?v=20261226e" defer></script>
+  <script src="js/theme.js?v=20261226f" defer></script>
+  <script src="js/vendor/lenis.min.js?v=20261226f" defer></script>
+  <script src="js/main.js?v=20261226f" defer></script>
+  <script src="js/cms.js?v=20261226f" defer></script>
 </body>
 </html>
