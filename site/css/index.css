@@ -2519,3 +2519,15 @@ img, svg, video, iframe { max-width: 100%; }
 .hero-visual .floating-card{display:block;font-size:.64rem;padding:.55rem .75rem;left:auto;right:-60px;top:50px;bottom:auto;max-width:none;width:max-content;white-space:nowrap}
 @media (min-width:1200px) and (max-width:1399px){.hero-visual .floating-card{font-size:.58rem;right:-18px;padding:.45rem .6rem}}
 @media (max-width:1199px){.hero-visual .floating-card{display:none}}
+
+/* UGC product ads */
+.ugc { padding: var(--space-3xl, 5rem) 0; content-visibility: auto; contain-intrinsic-size: 1px 900px; }
+.ugc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; margin-top: 2.5rem; }
+.ugc-card { flex: 0 1 230px; min-width: 0; margin: 0; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
+.ugc-video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #000; }
+.ugc-title { padding: .75rem 1rem; font-size: .9rem; font-weight: 600; color: var(--text-primary); }
+@media (max-width: 600px) {
+  .ugc-grid { gap: .75rem; }
+  .ugc-card { flex: 0 1 calc(50% - .375rem); }
+  .ugc-title { padding: .5rem .6rem; font-size: .8rem; }
+}
