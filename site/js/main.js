@@ -100,7 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Glide to a section. The target is measured again on every frame, so the page still
   // lands on the right section if images or fonts move the layout on the way (this is why
   // the browser's own smooth scroll is not used). Afterwards the position is checked for a
-  // few seconds. If the visitor scrolls, both stop.
+  // few seconds, until the visitor scrolls. Input during the glide (it lasts about a second)
+  // is ignored, so a wheel or finger still rolling to a stop cannot leave it halfway.
   let stopSettling = null;
   function goToSection(target, behavior) {
     if (stopSettling) stopSettling();
@@ -110,9 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     const jump = y => window.scrollTo({ top: y, behavior: 'instant' });
     const events = ['wheel', 'touchmove', 'keydown', 'mousedown'];
-    let frame = 0, timer = 0;
+    let frame = 0, timer = 0, finish = 0;
 
     const settle = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(finish);
+      events.forEach(name => window.addEventListener(name, stopSettling, { passive: true }));
       const started = performance.now();
       let lastY = window.scrollY;
       timer = setInterval(() => {
@@ -125,10 +129,10 @@ document.addEventListener('DOMContentLoaded', () => {
     stopSettling = () => {
       cancelAnimationFrame(frame);
       clearInterval(timer);
+      clearTimeout(finish);
       events.forEach(name => window.removeEventListener(name, stopSettling));
       stopSettling = null;
     };
-    events.forEach(name => window.addEventListener(name, stopSettling, { passive: true }));
 
     const from = window.scrollY;
     if (behavior === 'instant' || behavior === 'auto') { jump(wanted()); settle(); return; }
@@ -143,6 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (t < 1) frame = requestAnimationFrame(step); else settle();
     };
     frame = requestAnimationFrame(step);
+    // If the browser is not drawing frames, still arrive.
+    finish = setTimeout(() => { jump(wanted()); settle(); }, duration + 300);
   }
 
   // Page opened with a section in the address, e.g. /#contact
