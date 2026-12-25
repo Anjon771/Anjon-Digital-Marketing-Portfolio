@@ -93,11 +93,48 @@ document.addEventListener('DOMContentLoaded', () => {
     try { targetElement = document.querySelector(targetId); } catch (err) { return; }
     if (targetElement) {
       e.preventDefault();
-      const headerHeight = header ? header.offsetHeight : 0;
-      const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - headerHeight;
-      window.scrollTo({ top: targetPosition, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      goToSection(targetElement, prefersReducedMotion ? 'auto' : 'smooth');
     }
   });
+
+  // Scroll to a section, then check where the page stopped. If the layout moved
+  // meanwhile (images or fonts still loading), line it up again. Any touch,
+  // wheel or key press from the visitor ends the check.
+  let stopSettling = null;
+  function goToSection(target, behavior) {
+    if (stopSettling) stopSettling();
+    const wanted = () => Math.min(
+      target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0),
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const events = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    const started = performance.now();
+    let lastY = -1, still = 0, corrections = 0;
+    const timer = setInterval(() => {
+      const y = window.scrollY;
+      still = Math.abs(y - lastY) < 1 ? still + 1 : 0;
+      lastY = y;
+      if (still >= 2 && Math.abs(wanted() - y) > 3 && corrections < 8) {
+        corrections++;
+        still = 0;
+        window.scrollTo({ top: wanted(), behavior: 'instant' });
+      }
+      if (performance.now() - started > 4000) stopSettling();
+    }, 100);
+    stopSettling = () => {
+      clearInterval(timer);
+      events.forEach(name => window.removeEventListener(name, stopSettling));
+      stopSettling = null;
+    };
+    events.forEach(name => window.addEventListener(name, stopSettling, { passive: true }));
+    window.scrollTo({ top: wanted(), behavior: behavior });
+  }
+
+  // Page opened with a section in the address, e.g. /#contact
+  if (location.hash.length > 1) {
+    const hashTarget = document.getElementById(location.hash.slice(1));
+    if (hashTarget) goToSection(hashTarget, 'instant');
+  }
 
   /* ==========================================================
      4. SCROLL SPY — active nav link based on visible section
