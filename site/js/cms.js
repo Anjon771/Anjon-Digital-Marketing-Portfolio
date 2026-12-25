@@ -345,12 +345,15 @@
 
   /* ---------- lightbox: click a project image to see it full size ---------- */
   function openBox(src, alt) {
+    var isVideo = /\.(mp4|webm)(\?|$)/i.test(src);
     var ov = h('div', { class: 'cms-lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': alt || 'Image' }, [
       h('button', { class: 'cms-lb-x', type: 'button', 'aria-label': 'Close', text: '\u00d7' }),
-      h('div', { class: 'cms-lb-scroll' }, [h('img', { src: src, alt: alt || '' })])]);
+      h('div', { class: 'cms-lb-scroll' }, [isVideo
+        ? h('video', { src: src, controls: '', autoplay: '', playsinline: '', 'aria-label': alt || 'Video' })
+        : h('img', { src: src, alt: alt || '' })])]);
     function close() { ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); }
     function key(e) { if (e.key === 'Escape') close(); }
-    ov.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') close(); });
+    ov.addEventListener('click', function (e) { if (!/^(IMG|VIDEO)$/.test(e.target.tagName)) close(); });
     document.addEventListener('keydown', key);
     document.body.style.overflow = 'hidden';
     document.body.appendChild(ov);
