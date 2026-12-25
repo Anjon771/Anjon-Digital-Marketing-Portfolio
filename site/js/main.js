@@ -215,29 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================
-     7. SKILL BARS — fill animation on scroll
-     ========================================================== */
-  const skillFills = document.querySelectorAll('.skill-fill');
-
-  if (!prefersReducedMotion) {
-    const skillObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry, index) => {
-        if (entry.isIntersecting) {
-          // Stagger the animation
-          setTimeout(() => {
-            entry.target.classList.add('animated');
-          }, index * 100);
-          skillObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.2 });
-
-    skillFills.forEach(fill => skillObserver.observe(fill));
-  } else {
-    skillFills.forEach(fill => fill.classList.add('animated'));
-  }
-
-  /* ==========================================================
      8. PORTFOLIO FILTER — category tabs
      ========================================================== */
   const filterBar = document.querySelector('.filter-tabs');
