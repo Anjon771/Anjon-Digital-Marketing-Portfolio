@@ -2326,3 +2326,45 @@ body.light-mode .btn-primary, body.light-mode .logo-icon { color: #fff; }
   .ct-budgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ct-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+/* ============================================================
+   SECTION TRANSITIONS — tied to the scroll position.
+   The next section slides up and opens to full width while the one
+   above sinks back and fades. Browsers without scroll-driven
+   animations keep the normal .reveal animations.
+   ============================================================ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(.cms-editing):not([data-reveal="none"]) > section {
+      view-timeline: --section block;
+    }
+    body:not(.cms-editing):not([data-reveal="none"]) > section:not(.hero) {
+      animation: section-open linear backwards;
+      animation-timeline: --section;
+      animation-range: entry 0% entry 95%;
+    }
+    body:not(.cms-editing):not([data-reveal="none"]) > section > .container {
+      transform-origin: 50% 100%;
+      animation: section-rise linear backwards, section-leave linear forwards;
+      animation-timeline: --section, --section;
+      animation-range: entry 0% entry 90%, exit 45% exit 100%;
+    }
+    /* The first section is already on screen; the last one stays clear above the footer. */
+    body:not(.cms-editing):not([data-reveal="none"]) > .hero > .container {
+      animation: section-leave linear forwards;
+      animation-timeline: --section;
+      animation-range: exit 15% exit 100%;
+    }
+    body:not(.cms-editing):not([data-reveal="none"]) > .contact > .container {
+      animation: section-rise linear backwards;
+      animation-timeline: --section;
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes section-open {
+  from { clip-path: inset(0 9% 0 9% round 72px 72px 0 0); }
+  to { clip-path: inset(0 0 0 0 round 0 0 0 0); }
+}
+@keyframes section-rise { from { translate: 0 140px; } to { translate: 0 0; } }
+@keyframes section-leave { from { scale: 1; opacity: 1; } to { scale: .92; opacity: .15; } }

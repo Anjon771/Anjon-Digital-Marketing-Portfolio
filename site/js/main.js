@@ -97,10 +97,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Scroll to a section, then check where the page stopped. If the layout moved
-  // meanwhile (images or fonts still loading), line it up again. As soon as the
-  // visitor scrolls, the check ends. Far sections open at once: a long smooth
-  // scroll can be cut short on phones and leave the visitor halfway.
+  // Glide to a section. The target is measured again on every frame, so the page still
+  // lands on the right section if images or fonts move the layout on the way (this is why
+  // the browser's own smooth scroll is not used). Afterwards the position is checked for a
+  // few seconds. If the visitor scrolls, both stop.
   let stopSettling = null;
   function goToSection(target, behavior) {
     if (stopSettling) stopSettling();
@@ -108,28 +108,41 @@ document.addEventListener('DOMContentLoaded', () => {
       target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0),
       document.documentElement.scrollHeight - window.innerHeight
     );
-    const events = ['wheel', 'touchmove', 'keydown'];
-    const started = performance.now();
-    let lastY = -1, still = 0, corrections = 0;
-    const timer = setInterval(() => {
-      const y = window.scrollY;
-      still = Math.abs(y - lastY) < 1 ? still + 1 : 0;
-      lastY = y;
-      if (still >= 2 && Math.abs(wanted() - y) > 3 && corrections < 20) {
-        corrections++;
-        still = 0;
-        window.scrollTo({ top: wanted(), behavior: 'instant' });
-      }
-      if (performance.now() - started > 4000) stopSettling();
-    }, 100);
+    const jump = y => window.scrollTo({ top: y, behavior: 'instant' });
+    const events = ['wheel', 'touchmove', 'keydown', 'mousedown'];
+    let frame = 0, timer = 0;
+
+    const settle = () => {
+      const started = performance.now();
+      let lastY = window.scrollY;
+      timer = setInterval(() => {
+        const still = Math.abs(window.scrollY - lastY) < 1;
+        if (still && Math.abs(wanted() - lastY) > 3) jump(wanted());
+        lastY = window.scrollY;
+        if (performance.now() - started > 3000) stopSettling();
+      }, 100);
+    };
     stopSettling = () => {
+      cancelAnimationFrame(frame);
       clearInterval(timer);
       events.forEach(name => window.removeEventListener(name, stopSettling));
       stopSettling = null;
     };
     events.forEach(name => window.addEventListener(name, stopSettling, { passive: true }));
-    const far = Math.abs(wanted() - window.scrollY) > window.innerHeight * 1.5;
-    window.scrollTo({ top: wanted(), behavior: far ? 'instant' : behavior });
+
+    const from = window.scrollY;
+    if (behavior === 'instant' || behavior === 'auto') { jump(wanted()); settle(); return; }
+
+    const screens = Math.abs(wanted() - from) / window.innerHeight;
+    const duration = Math.min(1300, 650 + screens * 90);
+    const ease = t => t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+    const began = performance.now();
+    const step = now => {
+      const t = Math.min(1, Math.max(0, now - began) / duration);
+      jump(from + (wanted() - from) * ease(t));
+      if (t < 1) frame = requestAnimationFrame(step); else settle();
+    };
+    frame = requestAnimationFrame(step);
   }
 
   // Page opened with a section in the address, e.g. /#contact
