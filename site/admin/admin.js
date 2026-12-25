@@ -1,7 +1,12 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var state = { draft: {}, saved: '{}', tab: 'edit', sel: null, secSel: null, sections: [], origProjects: [], frameReady: false, framePath: '/', openSec: null, openPage: null };
+  var state = { draft: {}, saved: '{}', tab: 'edit', sel: null, secSel: null, sections: [], origProjects: [], frameReady: false, framePath: '', openSec: null, openPage: null };
+
+  var GH = window.CMS_GITHUB || null; // set when the site runs on GitHub Pages (see github.js)
+  var HOME = GH ? GH.base : '/';
+  function pagePath(slug) { return GH ? HOME + 'page.html?p=' + slug : '/p/' + slug; }
+  function viewUrl(u) { return GH ? GH.view(u) : u; }
 
   /* ---------- tiny helpers ---------- */
   function h(tag, attrs, kids) {
@@ -16,6 +21,7 @@
   function toast(msg, bad) { var t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = 'toast'; }, 2600); }
   function api(path, opt) {
     opt = opt || {};
+    if (GH) return GH.api(path, opt).catch(function (e) { if (e.data && e.data.error === 'bad_key' && path !== '/login') toast(e.message, true); throw e; });
     var o = { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'x-cms': '1' } };
     if (opt.body !== undefined) { o.body = JSON.stringify(opt.body); o.headers['content-type'] = 'application/json'; }
     return fetch('/api' + path, o).then(function (r) {
@@ -30,11 +36,19 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   var timer;
   function changed(immediate) { clearTimeout(timer); timer = setTimeout(sendDraft, immediate ? 0 : 120); updateStatus(); }
-  function dirty() { return JSON.stringify(state.draft) !== state.saved; }
+  // Opening a tab can add empty {} or [] to the draft; those are not changes.
+  function bare(o) {
+    if (!o || typeof o !== 'object') return o;
+    if (Array.isArray(o)) return o.map(bare);
+    var out = {};
+    Object.keys(o).forEach(function (k) { var v = bare(o[k]); if (v && typeof v === 'object' && !Object.keys(v).length) return; out[k] = v; });
+    return out;
+  }
+  function dirty() { return JSON.stringify(bare(state.draft)) !== JSON.stringify(bare(JSON.parse(state.saved))); }
   function updateStatus() { $('#status').textContent = dirty() ? 'Unsaved changes' : 'All changes saved'; $('#save').disabled = !dirty(); $('#discard').disabled = !dirty(); }
   function sendDraft(page) {
     var f = $('#frame'); if (!f.contentWindow || !state.frameReady) return;
-    f.contentWindow.postMessage({ cms: true, type: 'content', content: state.draft }, location.origin);
+    f.contentWindow.postMessage({ cms: true, type: 'content', content: GH ? GH.preview(state.draft) : state.draft }, location.origin);
   }
   function setFrame(path) {
     if (state.framePath === path && state.frameReady) return;
@@ -46,6 +60,7 @@
   function showLogin() { $('#app').hidden = true; $('#login').hidden = false; }
   $('#login-form').addEventListener('submit', function (e) {
     e.preventDefault(); $('#login-err').textContent = '';
+    if (GH) return githubLogin();
     api('/login', { method: 'POST', body: { password: $('#pw').value } }).then(function (r) {
       $('#pw').value = ''; start(r.weak);
     }).catch(function (err) {
@@ -55,18 +70,46 @@
   });
   $('#logout').addEventListener('click', function () { api('/logout', { method: 'POST' }).then(function () { location.reload(); }); });
 
+  /* On GitHub Pages: first visit asks for a GitHub key and a new password, later visits only the password. */
+  function githubForm() {
+    var first = !GH.hasKey();
+    $('#login').hidden = false;
+    $('#gh-setup').hidden = !first; $('#gh-reset').hidden = first; $('#login-note').hidden = first;
+    $('#login-note').textContent = 'আপনার অ্যাডমিন পাসওয়ার্ড দিন।';
+    $('#gh-link').href = GH.keyUrl; $('#gh-repo').textContent = GH.repo;
+    $('#gh-key').required = first;
+    $('#pw').placeholder = first ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)' : 'পাসওয়ার্ড';
+    $('#pw').minLength = first ? 8 : 0; $('#pw').autocomplete = first ? 'new-password' : 'current-password';
+    if (!first) $('#pw').focus();
+  }
+  function githubLogin() {
+    var b = $('#login-form .primary'); b.disabled = true;
+    (GH.hasKey() ? api('/login', { method: 'POST', body: { password: $('#pw').value } }) : GH.connect($('#gh-key').value.trim(), $('#pw').value)).then(function () {
+      $('#pw').value = ''; $('#gh-key').value = ''; return start();
+    }).catch(function (e) { showLogin(); $('#login-err').textContent = e.message; }).then(function () { b.disabled = false; });
+  }
+  $('#gh-reset').addEventListener('click', function () {
+    if (!confirm('এই ব্রাউজারে রাখা পুরনো key মুছে নতুন করে সেটআপ করবেন?')) return;
+    GH.forget(); $('#login-err').textContent = ''; githubForm();
+  });
+
   function boot() {
+    if (GH) return githubForm();
     api('/session').then(function (s) {
       if (!s.configured) { $('#login').hidden = false; $('#setup').hidden = false; $('#login-note').textContent = 'The admin is locked.'; $('#pw').disabled = true; return; }
       if (s.authed) start(); else { $('#login').hidden = false; $('#pw').focus(); }
     }).catch(function () { $('#login').hidden = false; $('#login-err').textContent = 'Cannot reach the server. The admin only works on the deployed Netlify site (or the local dev server).'; });
   }
   function start(weak) {
+    if (GH) return api('/content').then(function (c) {
+      $('#login').hidden = true; $('#app').hidden = false;
+      state.draft = c; state.saved = JSON.stringify(c); renderTabs(); render(); setFrame(HOME); updateStatus();
+    });
     $('#login').hidden = true; $('#app').hidden = false;
     api('/content').catch(function () { return {}; }).then(function (c) {
       c = c && typeof c === 'object' ? c : {};
       var seed = Object.keys(c).length ? Promise.resolve(c) : fetch('/content.default.json').then(function (r) { return r.ok ? r.json() : c; }).catch(function () { return c; });
-      return seed.then(function (cc) { state.draft = cc; state.saved = Object.keys(c).length ? JSON.stringify(cc) : '{}'; renderTabs(); render(); setFrame('/'); updateStatus(); });
+      return seed.then(function (cc) { state.draft = cc; state.saved = Object.keys(c).length ? JSON.stringify(cc) : '{}'; renderTabs(); render(); setFrame(HOME); updateStatus(); });
     }).then(function () {
       if (weak) toast('Tip: use a longer password (10+ characters).', true);
     });
@@ -87,7 +130,7 @@
   var TABS = [['edit', 'Edit'], ['design', 'Design'], ['projects', 'Projects'], ['pages', 'Pages'], ['settings', 'Menu & more']];
   function renderTabs() {
     var t = $('#tabs'); t.innerHTML = '';
-    TABS.forEach(function (x) { t.appendChild(h('button', { class: state.tab === x[0] ? 'on' : '', text: x[1], onclick: function () { state.tab = x[0]; if (x[0] !== 'pages') setFrame('/'); renderTabs(); render(); } })); });
+    TABS.forEach(function (x) { t.appendChild(h('button', { class: state.tab === x[0] ? 'on' : '', text: x[1], onclick: function () { state.tab = x[0]; if (x[0] !== 'pages') setFrame(HOME); renderTabs(); render(); } })); });
   }
   function render() {
     var p = $('#panel'); var top = p.scrollTop; p.innerHTML = '';
@@ -124,25 +167,60 @@
     c.addEventListener('input', function () { obj[key] = c.value; clear.textContent = 'Reset'; changed(); });
     return h('div', { class: 'row' }, [h('span', { class: 'fixed' }, [c]), h('span', { class: 'muted', text: obj[key] || 'default' }), clear]);
   }
-  function imageField(obj, key, label) {
-    var inp = txt(obj, key, { ph: 'https://… or upload', after: function () { th.src = obj[key] || ''; th.hidden = !obj[key]; } });
-    var th = h('img', { class: 'thumb', src: obj[key] || '', hidden: !obj[key], alt: '' });
+  function imageField(obj, key, label, after) {
+    var inp = txt(obj, key, { ph: 'https://… or upload', after: function () { th.src = viewUrl(obj[key] || ''); th.hidden = !obj[key]; if (after) after(); } });
+    var th = h('img', { class: 'thumb', loading: 'lazy', src: viewUrl(obj[key] || ''), hidden: !obj[key], alt: '' });
     var file = h('input', { type: 'file', accept: 'image/*', hidden: true });
     file.addEventListener('change', function () {
       if (!file.files[0]) return;
-      upload(file.files[0]).then(function (url) { obj[key] = url; inp.value = url; th.src = url; th.hidden = false; changed(true); toast('Image uploaded'); }).catch(function (e) { toast(e.message, true); });
+      upload(file.files[0]).then(function (url) { obj[key] = url; inp.value = url; th.src = viewUrl(url); th.hidden = false; if (after) after(); changed(true); toast('Image uploaded'); }).catch(function (e) { toast(e.message, true); });
       file.value = '';
     });
     return F(label, h('div', { class: 'img-row' }, [th, inp, h('button', { class: 'btn sm', type: 'button', text: 'Upload', onclick: function () { file.click(); } }), file]));
   }
+  /* A video, or a full-size image, that opens when the project is clicked. Videos can be uploaded on GitHub Pages only. */
+  var MAX_VIDEO_MB = 20;
+  function videoField(pr, after) {
+    var inp = txt(pr, 'full', { ph: 'assets/… or https://…', after: after });
+    var file = h('input', { type: 'file', accept: 'video/mp4,video/webm', hidden: true });
+    file.addEventListener('change', function () {
+      var f = file.files[0]; file.value = '';
+      if (!f) return;
+      if (f.size > MAX_VIDEO_MB * 1048576) return toast('Video too big (max ' + MAX_VIDEO_MB + ' MB)', true);
+      toast('Reading video…');
+      var poster = pr.image ? Promise.resolve(null) : videoFrame(f).then(function (b) { return sendFile(b, f.name, 'image/webp'); }).catch(function () { return null; });
+      poster.then(function (img) { return sendFile(f, f.name, f.type).then(function (url) { if (img) pr.image = img; pr.full = url; after(); changed(true); render(); toast('Video added'); }); })
+        .catch(function (e) { toast(e.message, true); });
+    });
+    return F('Video or full-size image (opens on click)', h('div', { class: 'img-row' }, [inp, GH ? h('button', { class: 'btn sm', type: 'button', text: 'Upload video', onclick: function () { file.click(); } }) : null, file]));
+  }
+  function videoFrame(f) {
+    return new Promise(function (resolve, reject) {
+      var v = document.createElement('video'), u = URL.createObjectURL(f);
+      setTimeout(reject, 8000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.onerror = reject;
+      v.onloadeddata = function () { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+      v.onseeked = function () {
+        var s = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+        c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { URL.revokeObjectURL(u); if (b) resolve(b); else reject(); }, 'image/webp', 0.84);
+      };
+      v.src = u;
+    });
+  }
+  function sendFile(blob, name, type) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onerror = function () { reject(new Error('Could not read file')); };
+      r.onload = function () { api('/upload', { method: 'POST', body: { name: name, type: type, data: String(r.result).split(',')[1] } }).then(function (j) { resolve(j.url); }, reject); };
+      r.readAsDataURL(blob);
+    });
+  }
   function upload(f) {
     return new Promise(function (resolve, reject) {
       var type = f.type;
-      function send(blob, name, t) {
-        var r = new FileReader();
-        r.onload = function () { api('/upload', { method: 'POST', body: { name: name, type: t, data: String(r.result).split(',')[1] } }).then(function (j) { resolve(j.url); }, reject); };
-        r.readAsDataURL(blob);
-      }
+      function send(blob, name, t) { sendFile(blob, name, t).then(resolve, reject); }
       if (type === 'image/svg+xml' || type === 'image/gif') { if (f.size > 3.5e6) return reject(new Error('Image too big (max ~3.5 MB)')); return send(f, f.name, type); }
       var img = new Image(), u = URL.createObjectURL(f);
       img.onload = function () {
@@ -310,21 +388,32 @@
     p.appendChild(h('div', { class: 'hint', text: 'Add, edit, delete and re-order your portfolio projects. Projects with the same category get a filter tab automatically.' }));
     if (fromSite && list.length) p.appendChild(h('div', { class: 'warn', text: 'These are your current projects. Make any change below and they become editable and saved.' }));
     function ensure() { if (state.draft.projects == null) state.draft.projects = list; }
+    function add() {
+      ensure(); state.find = '';
+      list.unshift({ title: 'New project', desc: 'Describe the project.', category: (list[0] && list[0].category) || 'Web Dev', image: '', linkLabel: '', href: '#contact', service: 'Project Inquiry' });
+      changed(true); render(); $('#panel').scrollTop = 0;
+    }
+    p.appendChild(h('button', { class: 'btn primary', text: '+ Add project', onclick: add }));
+    var find = h('input', { type: 'search', placeholder: 'Search ' + list.length + ' projects by title or category', 'aria-label': 'Search projects', value: state.find || '', style: 'margin:.7rem 0' });
+    find.addEventListener('input', function () { state.find = find.value; filter(); });
+    p.appendChild(find);
+    var cards = [];
+    function filter() { var q = (state.find || '').trim().toLowerCase(); cards.forEach(function (x) { x.el.hidden = q && (x.pr.title + ' ' + x.pr.category).toLowerCase().indexOf(q) < 0; }); }
     list.forEach(function (pr, i) {
       var c = h('div', { class: 'card' }, [h('div', { class: 'card-h' }, [h('strong', { text: (i + 1) + '. ' + (pr.title || 'Untitled') }),
         h('button', { class: 'btn sm', text: '↑', disabled: i === 0, onclick: function () { ensure(); list.splice(i - 1, 0, list.splice(i, 1)[0]); changed(true); render(); } }),
         h('button', { class: 'btn sm', text: '↓', disabled: i === list.length - 1, onclick: function () { ensure(); list.splice(i + 1, 0, list.splice(i, 1)[0]); changed(true); render(); } }),
         h('button', { class: 'btn sm danger', text: 'Delete', onclick: function () { if (!confirm('Delete this project?')) return; ensure(); list.splice(i, 1); changed(true); render(); } })])]);
-      var wrap = { get title() { return pr.title; } };
       function bind(k, o) { var el = txt(pr, k, Object.assign({}, o, { after: ensure })); return el; }
       c.appendChild(F('Title', bind('title'))); c.appendChild(F('Description', bind('desc', { area: true }))); c.appendChild(F('Category (e.g. Web Dev, Marketing)', bind('category')));
-      var im = imageField(pr, 'image', 'Screenshot / image'); im.addEventListener('input', ensure); c.appendChild(im);
+      c.appendChild(imageField(pr, 'image', 'Screenshot / image', function () { ensure(); if (!/\.(mp4|webm)$/i.test(pr.full || '')) delete pr.full; }));
+      c.appendChild(videoField(pr, ensure));
       c.appendChild(F('Link button text (empty = no button)', bind('linkLabel'))); c.appendChild(F('Link (#contact, https://…)', bind('href')));
-      p.appendChild(c);
+      p.appendChild(c); cards.push({ el: c, pr: pr });
     });
-    p.appendChild(h('button', { class: 'btn primary', text: '+ Add project', onclick: function () { ensure(); list.push({ title: 'New project', desc: 'Describe the project.', category: (list[0] && list[0].category) || 'Web Dev', image: '', linkLabel: 'View Project', href: '#contact', service: 'Project Inquiry' }); state.draft.projects = list; changed(true); render(); } }));
+    filter();
     var all = h('div', { style: 'margin-top:1rem' }); all.appendChild(chk(state.draft, 'projectsFilterOff', 'Hide the category filter tabs', { after: function () { if (state.draft.projectsFilterOff) state.draft.projectsFilter = false; else delete state.draft.projectsFilter; } })); p.appendChild(all);
-    if (!fromSite) p.appendChild(h('button', { class: 'btn sm', text: 'Back to the original projects', onclick: function () { if (confirm('Remove your project changes and go back to the original list?')) { delete state.draft.projects; changed(true); render(); } } }));
+    if (!fromSite && !GH) p.appendChild(h('button', { class: 'btn sm', text: 'Back to the original projects', onclick: function () { if (confirm('Remove your project changes and go back to the original list?')) { delete state.draft.projects; changed(true); render(); } } }));
   }
 
   /* ---------- PAGES tab ---------- */
@@ -334,25 +423,25 @@
     if (state.openPage == null) {
       pages.forEach(function (pg) {
         p.appendChild(h('div', { class: 'card' }, [h('div', { class: 'card-h' }, [h('strong', { text: pg.title || pg.slug }), h('span', { class: 'chip', text: '/p/' + pg.slug }),
-          h('button', { class: 'btn sm', text: 'Edit', onclick: function () { state.openPage = pg.slug; setFrame('/p/' + pg.slug); render(); } }),
+          h('button', { class: 'btn sm', text: 'Edit', onclick: function () { state.openPage = pg.slug; setFrame(pagePath(pg.slug)); render(); } }),
           h('button', { class: 'btn sm danger', text: 'Delete', onclick: function () { if (!confirm('Delete page “' + (pg.title || pg.slug) + '”?')) return; state.draft.pages = pages.filter(function (x) { return x !== pg; }); changed(true); render(); } })])]));
       });
       p.appendChild(h('button', { class: 'btn primary', text: '+ New page', onclick: function () {
         var n = 1, slug; do { slug = 'new-page' + (n > 1 ? '-' + n : ''); n++; } while (pages.some(function (x) { return x.slug === slug; }));
         pages.push({ slug: slug, title: 'New page', description: '', nav: true, blocks: [{ type: 'heading', level: 'h1', text: 'New page', sub: 'Write something here.', align: 'center' }, { type: 'text', text: 'Your content goes here.', align: 'center' }, { type: 'buttons', align: 'center', items: [{ label: 'Contact me', href: '/#contact', style: 'primary' }] }] });
-        state.openPage = slug; setFrame('/p/' + slug); changed(true); render();
+        state.openPage = slug; setFrame(pagePath(slug)); changed(true); render();
       } }));
       return;
     }
     var pg = pages.filter(function (x) { return x.slug === state.openPage; })[0];
     if (!pg) { state.openPage = null; return render(); }
-    p.appendChild(h('button', { class: 'btn sm', text: '← All pages', onclick: function () { state.openPage = null; setFrame('/'); render(); } }));
+    p.appendChild(h('button', { class: 'btn sm', text: '← All pages', onclick: function () { state.openPage = null; setFrame(HOME); render(); } }));
     p.appendChild(h('h3', { style: 'margin-top:.8rem', text: 'Page settings' }));
     p.appendChild(F('Title', txt(pg, 'title')));
     var slugIn = h('input', { value: pg.slug }); slugIn.addEventListener('change', function () {
       var v = slugIn.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
       if (!v || pages.some(function (x) { return x !== pg && x.slug === v; })) { toast('Address already used or empty', true); slugIn.value = pg.slug; return; }
-      pg.slug = v; state.openPage = v; setFrame('/p/' + v); changed(true); render();
+      pg.slug = v; state.openPage = v; setFrame(pagePath(v)); changed(true); render();
     });
     p.appendChild(F('Address (/p/…)', slugIn)); p.appendChild(F('Description for Google', txt(pg, 'description', { area: true }))); p.appendChild(chk(pg, 'nav', 'Show in the top menu'));
     p.appendChild(F('Background', sel(pg, 'bg', [['', 'Normal'], ['alt', 'Slightly different'], ['accent', 'Accent colour']])));
@@ -374,7 +463,7 @@
     var media = h('div', { class: 'media' }); p.appendChild(media);
     api('/media').then(function (j) {
       if (!j.items.length) media.replaceWith(h('p', { class: 'muted', text: 'No uploads yet.' }));
-      j.items.forEach(function (m) { media.appendChild(h('figure', null, [h('img', { src: m.url, alt: '' }), h('figcaption', null, [h('button', { class: 'btn sm', text: 'Copy link', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(location.origin + m.url); toast('Link copied'); } }), h('button', { class: 'btn sm danger', text: '✕', title: 'Delete', onclick: function () { if (confirm('Delete this image? Pages using it will break.')) api('/media/' + m.id, { method: 'DELETE' }).then(render); } })])])); });
+      j.items.forEach(function (m) { media.appendChild(h('figure', null, [/\.(mp4|webm)$/.test(m.url) ? h('video', { src: viewUrl(m.url), muted: true, preload: 'metadata' }) : h('img', { src: viewUrl(m.url), alt: '', loading: 'lazy' }), h('figcaption', null, [h('button', { class: 'btn sm', text: 'Copy link', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(GH ? m.url : location.origin + m.url); toast('Link copied'); } }), h('button', { class: 'btn sm danger', text: '✕', title: 'Delete', onclick: function () { if (confirm('Delete this image? Pages using it will break.')) api('/media/' + m.id, { method: 'DELETE' }).then(render); } })])])); });
     });
     p.appendChild(h('h3', { style: 'margin-top:1.4rem', text: 'Earlier versions' }));
     var hist = h('div'); p.appendChild(hist);
@@ -383,13 +472,14 @@
       j.items.slice(0, 10).forEach(function (it) { hist.appendChild(h('div', { class: 'sec-row' }, [h('span', { class: 'name', text: new Date(it.at).toLocaleString() }), h('button', { class: 'btn sm', text: 'Load', onclick: function () { if (!confirm('Load this older version into the editor? You still need to press Save to publish it.')) return; api('/history/' + it.id).then(function (c) { state.draft = c; changed(true); render(); toast('Loaded. Press Save to publish.'); }); } })])); });
     });
     p.appendChild(h('h3', { style: 'margin-top:1.4rem', text: 'Password' }));
-    p.appendChild(h('p', { class: 'muted', text: 'The password is the ADMIN_PASSWORD value in Netlify (Site configuration → Environment variables). To change it, edit that value and redeploy.' }));
+    if (GH) p.appendChild(h('p', { class: 'muted', text: 'Your password and GitHub key are kept only in this browser. To change them, log out and use the button under the login form.' }));
+    else p.appendChild(h('p', { class: 'muted', text: 'The password is the ADMIN_PASSWORD value in Netlify (Site configuration → Environment variables). To change it, edit that value and redeploy.' }));
   }
 
   /* ---------- top bar ---------- */
   $('#save').addEventListener('click', function () {
     var b = $('#save'); b.disabled = true; b.textContent = 'Saving…';
-    api('/content', { method: 'PUT', body: state.draft }).then(function () { state.saved = JSON.stringify(state.draft); toast('Saved. Live in about 30 seconds.'); }).catch(function (e) { toast(e.message || 'Save failed', true); }).then(function () { b.textContent = 'Save & publish'; updateStatus(); });
+    api('/content', { method: 'PUT', body: state.draft }).then(function () { state.saved = JSON.stringify(state.draft); toast(GH ? 'সেভ হয়েছে। ১-২ মিনিটে সাইটে দেখা যাবে।' : 'Saved. Live in about 30 seconds.'); }).catch(function (e) { toast(e.message || 'Save failed', true); }).then(function () { b.textContent = 'Save & publish'; updateStatus(); });
   });
   $('#discard').addEventListener('click', function () { if (!confirm('Throw away all unsaved changes?')) return; state.draft = JSON.parse(state.saved); state.sel = null; changed(true); render(); });
   $('#device').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); $('#frame').style.width = b.dataset.w; });

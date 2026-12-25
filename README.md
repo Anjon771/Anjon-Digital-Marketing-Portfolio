@@ -60,7 +60,8 @@ Open http://127.0.0.1:8888/admin . Local data is kept in the `.data` folder.
 
 ## Good to know
 
-* This needs **Netlify** (it uses Netlify Functions and Blobs). On other hosts the site still works, but `/admin` will not.
+* The admin works on **Netlify** (Functions and Blobs) and on **GitHub Pages**. On other hosts the site works, but `/admin` will not.
+* On GitHub Pages the admin saves to `site/content.json` and `site/assets/uploads/` in this repository. The first visit asks for a fine-grained GitHub token (this repository only, Contents: read and write) and a new password. The token is encrypted with that password and kept only in your browser.
 * Pages you create are drawn in the browser, so Google sees them a little later than the home page.
 * Your 99 portfolio projects are pre-loaded from `site/content.default.json`; edit or delete them in the admin (Projects tab). Until you first press Save they come from that file.
 * Images you upload are resized to max 1800 px and must be under 4 MB.

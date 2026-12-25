@@ -13,9 +13,20 @@
     <form id="login-form" class="login-box" autocomplete="off">
       <h1>Admin</h1>
       <p class="muted" id="login-note">Enter your admin password.</p>
+      <div id="gh-setup" class="steps" hidden>
+        <p><strong>প্রথমবার সেটআপ (একবারই করতে হবে)</strong></p>
+        <ol>
+          <li><a id="gh-link" target="_blank" rel="noopener">এখানে ক্লিক করুন</a>। GitHub-এর একটা পেজ খুলবে।</li>
+          <li><b>Repository access</b>-এ <b>Only select repositories</b> বাছুন, তারপর <b id="gh-repo"></b> বাছুন।</li>
+          <li>নিচে সবুজ <b>Generate token</b> বাটন চাপুন। যে key আসবে সেটা কপি করুন।</li>
+          <li>key-টা নিচে পেস্ট করুন, আর নিজের পছন্দের একটা পাসওয়ার্ড দিন।</li>
+        </ol>
+        <input type="password" id="gh-key" placeholder="GitHub key (github_pat_…)" autocomplete="off" spellcheck="false">
+      </div>
       <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
       <button class="btn primary" type="submit">Log in</button>
       <p id="login-err" class="err" role="alert"></p>
+      <button class="btn" id="gh-reset" type="button" hidden>পাসওয়ার্ড ভুলে গেছি / নতুন key দেব</button>
       <div id="setup" class="setup" hidden>
         <strong>Password not set up yet.</strong>
         <p>In Netlify go to <em>Site configuration → Environment variables</em>, add a variable named <code>ADMIN_PASSWORD</code> with the password you want, then redeploy the site. Until then the admin stays locked.</p>
@@ -44,6 +55,7 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="/js/theme.js"></script>
+  <script src="/admin/github.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>

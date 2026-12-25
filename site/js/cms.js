@@ -3,7 +3,10 @@
 (function () {
   'use strict';
   var EDIT = window.parent !== window && /[?&]cmsedit=1/.test(location.search);
-  var PAGE_SLUG = (location.pathname.match(/^\/p\/([^/]+)/) || [])[1] || '';
+  // Folder the site lives in: "/" on its own domain, "/repo-name/" on GitHub Pages.
+  var BASE = new URL('../', document.currentScript.src).pathname;
+  var STATIC_HOST = /\.github\.io$/.test(location.hostname);
+  var PAGE_SLUG = (location.pathname.match(/\/p\/([^/]+)/) || location.search.match(/[?&]p=([\w-]+)/) || [])[1] || '';
   var IS_PAGE = !!document.getElementById('cms-page');
   var SECTION_IDS = ['home', 'about', 'services', 'skills', 'resume', 'portfolio', 'testimonials', 'contact'];
   var LABELS = { home: 'Hero', about: 'About', services: 'Services', skills: 'Skills', resume: 'Resume', portfolio: 'Portfolio', testimonials: 'Testimonials', contact: 'Contact' };
@@ -21,7 +24,15 @@
     return e;
   }
   var HEX = /^#[0-9a-fA-F]{6}$/;
-  function safeUrl(u) { u = String(u || '').trim(); return /^(https?:|mailto:|tel:|\/|#|\.\/|assets\/|\?)/i.test(u) || /^[\w-]+(\/|$)/.test(u) ? u : ''; }
+  function inBase(u) {
+    if (u.charAt(0) === '/' && u.charAt(1) !== '/') return u.indexOf(BASE) === 0 ? u : BASE + u.slice(1);
+    return IS_PAGE && /^assets\//.test(u) ? BASE + u : u;
+  }
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    if (EDIT && /^blob:/.test(u)) return u; // image picked in the admin, not saved yet
+    return /^(https?:|mailto:|tel:|\/|#|\.\/|assets\/|\?)/i.test(u) || /^[\w-]+(\/|$)/.test(u) ? inBase(u) : '';
+  }
   function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'; }
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } });
@@ -80,7 +91,7 @@
     var s = snaps.get(key); if (!s) return;
     var el = s.el;
     if (e.t != null && e.t !== '') setText(el, String(e.t));
-    if (e.href != null && e.href !== '' && el.hasAttribute('href')) { var u = safeUrl(e.href); if (u) el.setAttribute('href', IS_PAGE && u.charAt(0) === '#' ? '/' + u : u); }
+    if (e.href != null && e.href !== '' && el.hasAttribute('href')) { var u = safeUrl(e.href); if (u) el.setAttribute('href', IS_PAGE && u.charAt(0) === '#' ? BASE + u : u); }
     if (e.newTab && el.hasAttribute('href')) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
     if (e.src && el.tagName === 'IMG') { var su = safeUrl(e.src); if (su) { el.setAttribute('src', su); el.removeAttribute('srcset'); } }
     if (e.alt != null && el.tagName === 'IMG') el.setAttribute('alt', e.alt);
@@ -100,7 +111,7 @@
     if (b.anim) a.classList.add('cms-a-' + String(b.anim).replace(/[^a-z]/g, ''));
     return a;
   }
-  function fixHref(a) { var v = a.getAttribute('href'); if (IS_PAGE && v && v.charAt(0) === '#' && v.length > 1) a.setAttribute('href', '/' + v); return a; }
+  function fixHref(a) { var v = a.getAttribute('href'); if (IS_PAGE && v && v.charAt(0) === '#' && v.length > 1) a.setAttribute('href', BASE + v); return a; }
   function embed(url) {
     url = String(url || '');
     var m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
@@ -198,6 +209,7 @@
       grid.parentNode.insertBefore(h('div', { class: 'text-center cms-more-wrap cms-nav-gen', style: 'margin-top:2rem' }, [more]), grid.nextSibling);
     }
     if (tabs) {
+      cats.sort(function (a, b) { return (b.k === 'ugc-product-ads') - (a.k === 'ugc-product-ads'); }); // video ads come right after "All"
       tabs.innerHTML = '';
       if (cats.length > 1 && content.projectsFilter !== false) {
         tabs.style.display = '';
@@ -284,11 +296,11 @@
     var list = document.querySelector('.nav-list'), mob = document.getElementById('mobile-menu');
     links.forEach(function (l) {
       var u = safeUrl(l.href); if (!u) return;
-      if (IS_PAGE && u.charAt(0) === '#') u = '/' + u;
+      if (IS_PAGE && u.charAt(0) === '#') u = BASE + u;
       if (list) { var a = h('a', { href: u, class: 'nav-link', text: l.label || u }); if (l.newTab) { a.target = '_blank'; a.rel = 'noopener'; } list.appendChild(h('li', { class: 'cms-nav-gen' }, [a])); }
       if (mob) { var m = h('a', { href: u, class: 'nav-link cms-nav-gen', text: l.label || u }); var btn = mob.querySelector('.btn'); mob.insertBefore(m, btn); }
     });
-    if (IS_PAGE) document.querySelectorAll('#header a[href^="#"],#mobile-menu a[href^="#"],#footer a[href^="#"]').forEach(function (a) { var v = a.getAttribute('href'); if (v.length > 1) a.setAttribute('href', '/' + v); });
+    if (IS_PAGE) document.querySelectorAll('#header a[href^="#"],#mobile-menu a[href^="#"],#footer a[href^="#"]').forEach(function (a) { var v = a.getAttribute('href'); if (v.length > 1) a.setAttribute('href', BASE + v); });
     // main logo/hire links on pages
     if (EDIT) { document.querySelectorAll('.reveal').forEach(function (n) { n.classList.add('in-view'); }); document.body.classList.add('cms-editing'); }
     if (selected) mark(selected);
@@ -300,7 +312,7 @@
     var pg = (content.pages || []).filter(function (p) { return p.slug === PAGE_SLUG; })[0];
     if (EDIT && !pg && window.__cmsPreviewPage) pg = window.__cmsPreviewPage;
     if (!pg) {
-      host.appendChild(h('div', { class: 'cms-notfound container' }, [h('h1', { class: 'section-heading', text: 'Page not found' }), h('p', { class: 'cms-sub', text: 'This page does not exist.' }), h('p', null, [h('a', { class: 'btn btn-primary', href: '/', text: 'Back to home' })])]));
+      host.appendChild(h('div', { class: 'cms-notfound container' }, [h('h1', { class: 'section-heading', text: 'Page not found' }), h('p', { class: 'cms-sub', text: 'This page does not exist.' }), h('p', null, [h('a', { class: 'btn btn-primary', href: BASE, text: 'Back to home' })])]));
       document.title = 'Page not found'; return;
     }
     document.title = (pg.title || pg.slug) + ((content.site && content.site.name) ? ' | ' + content.site.name : '');
@@ -384,16 +396,18 @@
     var tb = document.querySelector('.filter-tabs'); origTabs = tb ? tb.innerHTML : '';
     if (EDIT) {
       var l = document.querySelector('link[href*="/api/theme.css"]'); if (l) l.remove();
-      var sc = document.createElement('script'); sc.src = '/js/theme.js';
+      var sc = document.createElement('script'); sc.src = BASE + 'js/theme.js';
       sc.onload = function () { startEditor(); };
       document.head.appendChild(sc);
       return;
     }
     ensureMore();
-    function dflt() { return fetch(IS_PAGE ? '/content.default.json' : 'content.default.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
-    fetch('/api/content', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (c) {
-      if (c && typeof c === 'object' && Object.keys(c).length) return c;
-      return dflt().then(function (d) { d.__default = true; return d; });
+    function load(url) { return fetch(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    function filled(c) { return c && typeof c === 'object' && Object.keys(c).length; }
+    // GitHub Pages: content.json is what the admin saved. Netlify: the API serves it.
+    load(STATIC_HOST ? BASE + 'content.json' : '/api/content').then(function (c) {
+      if (filled(c)) return c;
+      return load(BASE + 'content.default.json').then(function (d) { d = d || {}; d.__default = true; return d; });
     }).then(function (c) {
       if (c && typeof c === 'object') { content = c; apply(); }
     });

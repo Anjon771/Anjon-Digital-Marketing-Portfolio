@@ -1,4 +1,4 @@
-# Publishes the "site" folder to GitHub Pages on every push to main.
+# Publishes the "site" folder to GitHub Pages on every push to main (saving in the admin is a push too).
 name: Publish to GitHub Pages
 on:
   push:
@@ -19,11 +19,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Leave out the admin panel (it needs Netlify Functions)
-        run: |
-          rm -r site/admin
-          sed -i 's| · <a href="/admin"[^>]*>[^<]*</a>||' site/index.html
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Prepare the site for GitHub Pages
+        run: node tools/build-pages.mjs "${{ steps.pages.outputs.base_path }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

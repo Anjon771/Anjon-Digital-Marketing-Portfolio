@@ -57,3 +57,6 @@ h4{margin:1.1rem 0 .5rem;font-size:12px;text-transform:uppercase;letter-spacing:
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(30px);background:#22c55e;color:#06210f;padding:.5rem 1rem;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;font-weight:600;z-index:9}
 .toast.show{opacity:1;transform:translateX(-50%)}.toast.bad{background:#f87171;color:#2b0707}
 @media(max-width:900px){.main{flex-direction:column}.side{width:100%;max-width:none;height:55%}.preview{height:45%}}
+.steps{font-size:13.5px}.steps p{margin:0}.steps ol{margin:.5rem 0 .9rem;padding-left:1.2rem;display:grid;gap:.45rem}.steps a{color:#a996ff;font-weight:600}
+.login-box:has(.steps:not([hidden])){max-width:440px}
+.media video{width:100%;display:block}
