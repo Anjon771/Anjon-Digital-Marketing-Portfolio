@@ -103,6 +103,25 @@ document.addEventListener('DOMContentLoaded', () => {
   // few seconds, until the visitor scrolls. Input during the glide (it lasts about a second)
   // is ignored, so a wheel or finger still rolling to a stop cannot leave it halfway.
   let stopSettling = null;
+  let revealObserver = null, heldSection = null;
+
+  // Soft wheel scrolling with a mouse or touchpad. Phones keep their own scrolling.
+  let wheelScroll = null;
+  const inEditor = window.parent !== window;
+  if (window.Lenis && !prefersReducedMotion && !inEditor && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    wheelScroll = new Lenis({
+      autoRaf: true,
+      lerp: 0.09,
+      prevent: node => !!(node.closest && node.closest('.cms-lb, .mobile-menu, textarea'))
+    });
+    // Page Down, arrows, Home and End use the browser's scrolling: let go of the wheel's target first.
+    window.addEventListener('keydown', () => {
+      if (wheelScroll.isStopped) return;
+      wheelScroll.stop();
+      wheelScroll.start();
+    }, true);
+  }
+
   function goToSection(target, behavior) {
     if (stopSettling) stopSettling();
     const wanted = () => Math.min(
@@ -112,10 +131,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const jump = y => window.scrollTo({ top: y, behavior: 'instant' });
     const events = ['wheel', 'touchmove', 'keydown', 'mousedown'];
     let frame = 0, timer = 0, finish = 0;
+    // Hold the section's own entrance until the page is nearly there, so it is seen.
+    const release = () => {
+      if (heldSection !== target) return;
+      heldSection = null;
+      target.querySelectorAll('.reveal').forEach(el => { revealObserver.unobserve(el); revealObserver.observe(el); });
+    };
 
     const settle = () => {
+      if (wheelScroll) wheelScroll.start();
       cancelAnimationFrame(frame);
       clearTimeout(finish);
+      release();
       events.forEach(name => window.addEventListener(name, stopSettling, { passive: true }));
       const started = performance.now();
       let lastY = window.scrollY;
@@ -130,20 +157,28 @@ document.addEventListener('DOMContentLoaded', () => {
       cancelAnimationFrame(frame);
       clearInterval(timer);
       clearTimeout(finish);
+      release();
+      if (wheelScroll) wheelScroll.start();
       events.forEach(name => window.removeEventListener(name, stopSettling));
       stopSettling = null;
     };
 
+    if (wheelScroll) wheelScroll.stop(); // one thing moves the page at a time
     const from = window.scrollY;
     if (behavior === 'instant' || behavior === 'auto') { jump(wanted()); settle(); return; }
 
     const screens = Math.abs(wanted() - from) / window.innerHeight;
+    if (revealObserver && screens > 0.6) {
+      heldSection = target;
+      target.querySelectorAll('.reveal').forEach(el => el.classList.remove('in-view'));
+    }
     const duration = Math.min(1500, 850 + screens * 90);
     const ease = t => t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
     const began = performance.now();
     const step = now => {
       const t = Math.min(1, Math.max(0, now - began) / duration);
       jump(from + (wanted() - from) * ease(t));
+      if (t > 0.72) release();
       if (t < 1) frame = requestAnimationFrame(step); else settle();
     };
     frame = requestAnimationFrame(step);
@@ -200,8 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const revealElements = document.querySelectorAll('.reveal');
 
   if (!prefersReducedMotion) {
-    const revealObserver = new IntersectionObserver((entries) => {
+    revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
+        if (heldSection && heldSection.contains(entry.target)) return;
         if (entry.intersectionRatio >= 0.1) {
           entry.target.classList.add('in-view');
         } else if (entry.boundingClientRect.top > window.innerHeight) {
