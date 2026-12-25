@@ -1684,13 +1684,13 @@ section {
    ============================================================ */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: perspective(1100px) translateY(80px) rotateX(-14deg) scale(.9);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal.in-view {
   opacity: 1;
-  transform: translateY(0);
+  transform: perspective(1100px) translateY(0) rotateX(0deg) scale(1);
 }
 
 /* Stagger delays for grids */
@@ -2329,42 +2329,50 @@ body.light-mode .btn-primary, body.light-mode .logo-icon { color: #fff; }
 
 /* ============================================================
    SECTION TRANSITIONS — tied to the scroll position.
-   The next section slides up and opens to full width while the one
-   above sinks back and fades. Browsers without scroll-driven
-   animations keep the normal .reveal animations.
+   Each section arrives as a glowing card that grows to full width and
+   covers the section above, which stays behind, shrinks and fades.
+   Browsers without scroll-driven animations keep the .reveal animations.
+   The section's own top edge never moves, so menu links stay exact.
    ============================================================ */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     body:not(.cms-editing):not([data-reveal="none"]) > section {
       view-timeline: --section block;
     }
+    body:not(.cms-editing):not([data-reveal="none"]) > :is(.about, .skills, .portfolio, .testimonials, .resume, .footer) {
+      background-color: var(--bg-primary);
+    }
+    body:not(.cms-editing):not([data-reveal="none"]) > .footer { position: relative; }
     body:not(.cms-editing):not([data-reveal="none"]) > section:not(.hero) {
-      animation: section-open linear backwards;
+      transform-origin: 50% 0;
+      animation: section-arrive linear backwards;
       animation-timeline: --section;
-      animation-range: entry 0% entry 95%;
+      animation-range: entry 0% entry 92%;
     }
     body:not(.cms-editing):not([data-reveal="none"]) > section > .container {
       transform-origin: 50% 100%;
-      animation: section-rise linear backwards, section-leave linear forwards;
-      animation-timeline: --section, --section;
-      animation-range: entry 0% entry 90%, exit 45% exit 100%;
-    }
-    /* The first section is already on screen; the last one stays clear above the footer. */
-    body:not(.cms-editing):not([data-reveal="none"]) > .hero > .container {
       animation: section-leave linear forwards;
       animation-timeline: --section;
-      animation-range: exit 15% exit 100%;
+      animation-range: exit 25% exit 100%;
     }
-    body:not(.cms-editing):not([data-reveal="none"]) > .contact > .container {
-      animation: section-rise linear backwards;
-      animation-timeline: --section;
-      animation-range: entry 0% entry 90%;
-    }
+    /* The last section stays clear above the footer. */
+    body:not(.cms-editing):not([data-reveal="none"]) > .contact > .container { animation: none; }
   }
 }
-@keyframes section-open {
-  from { clip-path: inset(0 9% 0 9% round 72px 72px 0 0); }
-  to { clip-path: inset(0 0 0 0 round 0 0 0 0); }
+@keyframes section-arrive {
+  from {
+    scale: .8;
+    border-radius: 80px 80px 0 0;
+    box-shadow: 0 -2px 0 rgba(124, 92, 252, 1), 0 -30px 110px rgba(124, 92, 252, .75);
+  }
+  70% { box-shadow: 0 -2px 0 rgba(124, 92, 252, .9), 0 -24px 90px rgba(124, 92, 252, .5); }
+  to {
+    scale: 1;
+    border-radius: 0;
+    box-shadow: 0 -2px 0 rgba(124, 92, 252, 0), 0 0 0 rgba(124, 92, 252, 0);
+  }
 }
-@keyframes section-rise { from { translate: 0 140px; } to { translate: 0 0; } }
-@keyframes section-leave { from { scale: 1; opacity: 1; } to { scale: .92; opacity: .15; } }
+@keyframes section-leave {
+  from { translate: 0 0; scale: 1; opacity: 1; }
+  to { translate: 0 45vh; scale: .8; opacity: 0; }
+}

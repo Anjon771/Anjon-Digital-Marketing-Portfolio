@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (behavior === 'instant' || behavior === 'auto') { jump(wanted()); settle(); return; }
 
     const screens = Math.abs(wanted() - from) / window.innerHeight;
-    const duration = Math.min(1300, 650 + screens * 90);
+    const duration = Math.min(1500, 850 + screens * 90);
     const ease = t => t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
     const began = performance.now();
     const step = now => {
@@ -202,14 +202,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!prefersReducedMotion) {
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
+        if (entry.intersectionRatio >= 0.1) {
           entry.target.classList.add('in-view');
-          revealObserver.unobserve(entry.target);
+        } else if (entry.boundingClientRect.top > window.innerHeight) {
+          entry.target.classList.remove('in-view'); // back below the screen: play again next time
         }
       });
     }, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
+      threshold: [0, 0.1]
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
