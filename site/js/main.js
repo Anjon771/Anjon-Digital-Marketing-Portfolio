@@ -391,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
         name: name,
         email: email,
         subject: document.getElementById('contact-subject').value.trim() || 'New project inquiry',
-        budget: document.getElementById('contact-budget').value,
+        budget: (contactForm.querySelector('input[name="budget"]:checked') || {}).value || 'Not specified',
         services: services.join(', ') || 'Not specified',
         message: message,
         _subject: 'New project inquiry from ' + name,
@@ -411,6 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
           contactForm.reset();
           document.querySelectorAll('.project-tag.selected').forEach(tag => {
             tag.classList.remove('selected');
+            tag.setAttribute('aria-pressed', 'false');
           });
           // Show the checkmark success panel in place of the form
           contactForm.style.display = 'none';
@@ -473,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================== */
   document.querySelectorAll('.project-tag').forEach(tag => {
     tag.addEventListener('click', () => {
-      tag.classList.toggle('selected');
+      tag.setAttribute('aria-pressed', String(tag.classList.toggle('selected')));
     });
   });
 
@@ -487,15 +488,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const tagName = btn.getAttribute('data-service-tag');
     if (tagName) {
       document.querySelectorAll('.project-tag').forEach(t => {
-        if (t.getAttribute('data-tag') === tagName) t.classList.add('selected');
+        if (t.getAttribute('data-tag') === tagName) {
+          t.classList.add('selected');
+          t.setAttribute('aria-pressed', 'true');
+        }
       });
     }
     const subjectField = document.getElementById('contact-subject');
     if (subjectField && service) {
-      setTimeout(() => {
-        subjectField.value = service;
-        subjectField.focus();
-      }, 800);
+      subjectField.value = service;
+      const messageField = document.getElementById('contact-message');
+      if (messageField && (!messageField.value.trim() || messageField.dataset.prefilled === messageField.value)) {
+        messageField.value = "Hi Anjon, I'm interested in: " + service + '. ';
+        messageField.dataset.prefilled = messageField.value;
+      }
     }
   });
 
