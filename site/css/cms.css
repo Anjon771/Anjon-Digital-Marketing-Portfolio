@@ -54,6 +54,8 @@
 .cms-editing .cms-selected{outline:2px solid #22d3ee!important;outline-offset:2px}
 .cms-editing .cms-hidden{opacity:.25;outline:2px dotted #f87171}
 .cms-editing .cms-sec-hidden{opacity:.25}
+.cms-ico{width:22px;height:22px;object-fit:contain}.cms-swap>svg{display:none}
+.cms-editing .pb-book{cursor:pointer}.cms-editing .tm-list{height:auto!important;display:grid;gap:14px}.cms-editing .tm-list li{position:static!important;transform:none!important;visibility:visible!important;height:auto!important}
 .cms-editing .reveal{opacity:1!important;transform:none!important}
 
 .admin-link{opacity:.7;text-decoration:underline;text-underline-offset:3px}.admin-link:hover{opacity:1;color:var(--accent-purple)}

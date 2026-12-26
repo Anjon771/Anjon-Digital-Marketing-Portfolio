@@ -30,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================== */
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobile-menu');
-  const mobileLinks = mobileMenu.querySelectorAll('.nav-link, .btn');
 
   function toggleMobileMenu() {
     const isOpen = mobileMenu.classList.contains('open');
@@ -42,12 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   hamburger.addEventListener('click', toggleMobileMenu);
 
-  mobileLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      if (mobileMenu.classList.contains('open')) {
-        toggleMobileMenu();
-      }
-    });
+  mobileMenu.addEventListener('click', (e) => {
+    if (e.target.closest('.nav-link, .btn') && mobileMenu.classList.contains('open')) toggleMobileMenu();
   });
 
   // Close on Escape key
@@ -257,35 +252,36 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================
      6. STAT COUNTERS — count-up animation
      ========================================================== */
-  const statNumbers = document.querySelectorAll('.stat-number');
   let statsAnimated = false;
 
   function animateCounters() {
     if (statsAnimated) return;
     statsAnimated = true;
 
-    statNumbers.forEach(stat => {
+    document.querySelectorAll('.stat-number[data-target]').forEach(stat => {
       const rawTarget = stat.getAttribute('data-target');
       const target = parseFloat(rawTarget);
       const decimals = rawTarget.includes('.') ? rawTarget.split('.')[1].length : 0;
-      const suffix = stat.getAttribute('data-suffix') || '+';
+      const suffix = stat.getAttribute('data-suffix') ?? '+';
       const duration = 2000; // 2 seconds
       const step = target / (duration / 16); // 60fps
+      const last = target.toFixed(decimals).replace(/\B(?=(\d{3})+$)/g, target >= 10000 && !decimals ? ',' : '') + suffix;
 
       let current = 0;
 
       if (prefersReducedMotion) {
-        stat.textContent = target.toFixed(decimals) + suffix;
+        stat.textContent = last;
         return;
       }
 
       function updateCounter() {
+        if (stat.getAttribute('data-target') !== rawTarget) return; // changed from the admin meanwhile
         current += step;
         if (current < target) {
           stat.textContent = current.toFixed(decimals);
           requestAnimationFrame(updateCounter);
         } else {
-          stat.textContent = target.toFixed(decimals) + suffix;
+          stat.textContent = last;
         }
       }
 
@@ -344,24 +340,38 @@ document.addEventListener('DOMContentLoaded', () => {
      SERVICES — turn the dial to the chosen service
      ========================================================== */
   const dial = document.querySelector('.sv');
-  const services = dial ? Array.from(dial.querySelectorAll('.sv-panel')) : [];
+  let services = dial ? Array.from(dial.querySelectorAll('.sv-panel')) : [];
+  let openService = 0;
   const turnDial = n => {
-    dial.setAttribute('data-open', n + 1);
+    const count = services.length, half = Math.floor(count / 2); // 7 services: stops -3 to 3
+    openService = n;
+    dial.setAttribute('data-open', (services[n].className.match(/sv-(\d)/) || [0, n + 1])[1]); // the colour
     services.forEach((p, i) => {
       const tab = p.querySelector('.sv-tab');
       const from = Number(p.style.getPropertyValue('--d'));
-      const to = ((i - n + 10) % 7) - 3; // stops away from the pointer, -3 to 3
+      const to = ((i - n + half + count) % count) - half; // stops away from the pointer
       p.classList.toggle('is-jump', Math.abs(to - from) > 3); // goes round the hidden side
       p.classList.toggle('is-open', i === n);
       p.style.setProperty('--d', to);
       tab.classList.toggle('is-far', Math.abs(to) > 2);
+      tab.style.visibility = Math.abs(to) > 3 ? 'hidden' : '';
       tab.setAttribute('aria-expanded', String(i === n));
     });
   };
   const editing = () => document.body.classList.contains('cms-editing');
-  services.forEach((panel, n) => {
-    panel.querySelector('.sv-tab').addEventListener('click', () => { if (!editing()) turnDial(n); });
-  });
+  if (dial) {
+    dial.addEventListener('click', e => {
+      const tab = e.target.closest('.sv-tab');
+      if (tab && !editing()) turnDial(services.indexOf(tab.closest('.sv-panel')));
+    });
+    // services added, removed or moved in the admin
+    document.addEventListener('cms:lists', () => {
+      const now = Array.from(dial.querySelectorAll('.sv-panel'));
+      if (!now.length || (now.length === services.length && now.every((p, i) => p === services[i]))) return;
+      services = now;
+      turnDial(0);
+    });
+  }
   if (dial) {
     // phones: swipe sideways anywhere on the section to turn the dial
     let start = null;
@@ -371,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
       start = null;
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      turnDial((Number(dial.getAttribute('data-open')) - 1 + (dx < 0 ? 1 : 6)) % 7);
+      turnDial((openService + (dx < 0 ? 1 : services.length - 1)) % services.length);
     }, { passive: true });
   }
 
@@ -381,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const reviews = document.querySelector('.tm');
   if (reviews) {
     const list = reviews.querySelector('.tm-list');
-    const items = [...list.children];
+    let items = [...list.children];
     const place = (li) => Number(li.getAttribute('data-p'));
 
     // Replay the arrow and restart the timer bar
@@ -395,9 +405,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const turn = (step) => {
       items.forEach(li => {
         const from = place(li);
-        const to = (from - step + 3) % 3;
+        const n = Math.max(3, items.length); // three places are in sight, further cards wait their turn
+        const to = (from - step + n) % n;
         li.classList.remove('tm-hop', 'tm-hopup');
-        if (Math.abs(from - to) === 2) {
+        if (Math.abs(from - to) > 1 && Math.max(from, to) < 3) {
           void li.offsetWidth;
           li.classList.add(step > 0 ? 'tm-hop' : 'tm-hopup');
         }
@@ -406,19 +417,27 @@ document.addEventListener('DOMContentLoaded', () => {
       restart();
     };
 
-    items.forEach(li => {
-      li.querySelector('.tm-pick').addEventListener('click', () => {
-        if (place(li) !== 1) turn(place(li) === 2 ? 1 : -1);
-      });
-      li.addEventListener('animationend', (e) => {
-        if (e.animationName === 'tm-fill') turn(1);
-      });
+    list.addEventListener('click', (e) => {
+      const li = e.target.closest('.tm-pick') && e.target.closest('li');
+      if (li && place(li) !== 1) turn(place(li) === 2 ? 1 : -1);
+    });
+    list.addEventListener('animationend', (e) => {
+      if (e.animationName === 'tm-fill' && items.length > 2) turn(1);
+    });
+    // reviews added, removed or moved in the admin
+    document.addEventListener('cms:lists', () => {
+      const now = [...list.children];
+      if (now.length === items.length && now.every((li, i) => li === items[i])) return;
+      items = now;
+      reviews.style.setProperty('--n', Math.min(3, items.length));
+      items.forEach((li, i) => li.setAttribute('data-p', items.length > 1 ? (i + 1) % Math.max(3, items.length) : 1));
+      watch(); fit(); restart();
     });
 
     // All cards get the height of the tallest, so longer reviews from the admin panel fit
     const fit = () => {
       list.style.setProperty('--ch', '0px');
-      const tallest = Math.max(...items.map(li => li.firstElementChild.offsetHeight));
+      const tallest = Math.max(0, ...items.map(li => li.firstElementChild.offsetHeight));
       list.style.setProperty('--ch', Math.ceil(tallest) + 'px');
     };
     fit();
@@ -427,7 +446,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (list.offsetWidth !== fitWidth) { fitWidth = list.offsetWidth; fit(); }
     });
     if (document.fonts) document.fonts.ready.then(fit);
-    items.forEach(li => new MutationObserver(fit).observe(li.firstElementChild, { childList: true, characterData: true, subtree: true }));
+    const watcher = new MutationObserver(fit);
+    const watch = () => { watcher.disconnect(); items.forEach(li => watcher.observe(li.firstElementChild, { childList: true, characterData: true, subtree: true })); };
+    watch();
 
     // Start on first sight, rest while off screen
     new IntersectionObserver((entries) => {
@@ -490,12 +511,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Show loading state
       submitBtn.classList.add('loading');
+      const sendLabel = submitBtn.querySelector('.btn-text').textContent;
       submitBtn.querySelector('.btn-text').textContent = 'Sending...';
 
       // Send the message for real. FormSubmit forwards it to FORM_EMAIL.
       // The very first submission sends an activation email to that address:
       // click "Activate Form" in it once, then every message arrives normally.
-      const FORM_EMAIL = 'anjonbarua771@gmail.com';
+      const FORM_EMAIL = (window.CMS_PROFILE || {}).formEmail || 'anjonbarua771@gmail.com';
+      const chat = document.querySelector('#contact [data-cms-net="whatsapp"]');
       const services = Array.from(document.querySelectorAll('.project-tag.selected'))
         .map(tag => tag.getAttribute('data-tag'));
       const payload = {
@@ -531,13 +554,13 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(() => {
           if (formMessage) {
             formMessage.className = 'form-message error-msg';
-            formMessage.innerHTML = 'Sorry, your message could not be sent. Please email <a href="mailto:' + FORM_EMAIL + '">' + FORM_EMAIL + '</a> or <a href="https://wa.link/rfzp5w" target="_blank" rel="noopener noreferrer">message me on WhatsApp</a>.';
+            formMessage.innerHTML = 'Sorry, your message could not be sent. Please email <a href="mailto:' + FORM_EMAIL + '">' + FORM_EMAIL + '</a> or <a href="' + (chat ? chat.href : 'https://wa.link/rfzp5w') + '" target="_blank" rel="noopener noreferrer">message me on WhatsApp</a>.';
             formMessage.style.display = 'block';
           }
         })
         .finally(() => {
           submitBtn.classList.remove('loading');
-          submitBtn.querySelector('.btn-text').textContent = 'Send Message';
+          submitBtn.querySelector('.btn-text').textContent = sendLabel;
         });
     });
   }
@@ -583,10 +606,9 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================
      10b. PROJECT TYPE TAGS — multi-select toggle
      ========================================================== */
-  document.querySelectorAll('.project-tag').forEach(tag => {
-    tag.addEventListener('click', () => {
-      tag.setAttribute('aria-pressed', String(tag.classList.toggle('selected')));
-    });
+  document.addEventListener('click', (e) => {
+    const tag = e.target.closest('.project-tag');
+    if (tag) tag.setAttribute('aria-pressed', String(tag.classList.toggle('selected')));
   });
 
   /* ==========================================================
@@ -622,7 +644,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const yearSpan = document.querySelector('.footer-copyright');
   if (yearSpan) {
     const currentYear = new Date().getFullYear();
-    yearSpan.innerHTML = yearSpan.innerHTML.replace('2026', currentYear);
+    const text = yearSpan.firstChild; // the same text node: the admin's edits hold on to it
+    if (text) text.nodeValue = text.nodeValue.replace('2026', currentYear);
   }
 });
 
@@ -634,7 +657,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const me = box.querySelector('.rn-me');
   const work = box.querySelector('.rn-work');
   const photo = me.querySelector('img');
-  const nodes = [...box.querySelectorAll('.rn-node')];
   const upright = window.matchMedia('(max-width: 1000px)');
 
   // Computer: facts on the left, photo in the middle, work on the right
@@ -673,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!b.width || getComputedStyle(svg).display === 'none') return;
     const p = photo.getBoundingClientRect();
     svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
-    svg.innerHTML = nodes.map((node, i) => {
+    svg.innerHTML = [...box.querySelectorAll('.rn-node')].map((node, i) => {
       const n = node.getBoundingClientRect();
       const fact = !!node.closest('.rn-facts');
       const d = upright.matches ? uprightPath(n, p, b, fact) : sidePath(n, p, b, fact);
@@ -690,5 +712,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(box);
   else window.addEventListener('resize', draw);
+  document.addEventListener('cms:lists', draw);
   draw();
 })();

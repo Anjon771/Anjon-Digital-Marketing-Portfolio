@@ -14,7 +14,7 @@
   var BRANCH = 'main', CONTENT = 'site/content.json', UPLOADS = 'site/assets/uploads';
   var VAULT = 'cms-admin-key';
   var SKIP = ' [skip netlify]';
-  var EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+  var EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf' };
   var token = '', loadedSha = null, defaults = {}, pending = {};
 
   function fail(msg, status, code) { var e = new Error(msg); e.status = status || 0; e.data = { error: code || msg }; return e; }
@@ -107,7 +107,7 @@
     if (path === '/content') return commit(withoutDefaults(body));
     if (path === '/upload') {
       var ext = EXT[body.type];
-      if (!ext) return Promise.reject(fail('শুধু ছবি (png, jpg, webp, gif, svg) বা ভিডিও (mp4, webm) দেওয়া যাবে।'));
+      if (!ext) return Promise.reject(fail('শুধু ছবি (png, jpg, webp, gif, svg) ভিডিও (mp4, webm) বা PDF দেওয়া যাবে।'));
       var base = String(body.name || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
       var url = 'assets/uploads/' + Date.now().toString(36) + '-' + base + '.' + ext;
       pending[url] = { data: body.data, view: URL.createObjectURL(new Blob([fromB64(body.data)], { type: body.type })) };

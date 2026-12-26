@@ -28,9 +28,10 @@
 
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function all(s, r) { return Array.prototype.slice.call(r.querySelectorAll(s)); }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'; } // as in cms.js
   function text(c, s) { var e = c.querySelector(s); return e ? e.textContent.trim() : ''; }
 
-  var cats = [], c = 0, k = 0, busy = false, queued = null, visible = false, timer = 0, sign = '', opts, el = null;
+  var cats = [], c = 0, k = 0, busy = false, queued = null, visible = false, timer = 0, sign = '', opts = {}, el = null;
 
   /* ---------- data ---------- */
   function read(sec) {
@@ -38,9 +39,13 @@
     all('.project-card', sec).forEach(function (card) {
       var img = card.querySelector('img.project-image'), key = card.getAttribute('data-category') || '', a = card.querySelector('.project-link');
       if (!img || !key) return;
-      if (!by[key]) { var l = LOOK[key] || OTHER; by[key] = { key: key, name: text(card, '.project-category') || key, color: l[0], tint: l[1], icon: l[2], items: [] }; list.push(by[key]); }
+      if (!by[key]) { // look and order can be set in the admin (content.cats)
+        var at = 99, own = {}; (opts.cats || []).forEach(function (x, i) { if (slug(x.name) === key) { at = i; own = x; } });
+        var l = LOOK[own.from || key] || OTHER, hue = /^#[0-9a-f]{6}$/i.test(own.color || '') && own.color !== l[0] ? own.color : '';
+        by[key] = { key: key, at: at, from: own.from || key, name: text(card, '.project-category') || key, color: hue || l[0], tint: hue ? 'color-mix(in srgb,' + hue + ' 50%,#fff)' : l[1], icon: own.icon || l[2], items: [] }; list.push(by[key]);
+      }
       var small = img.getAttribute('src'), full = img.getAttribute('data-full') || small, href = a && a.getAttribute('href') || '';
-      var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '' };
+      var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '', i: +(card.getAttribute('data-i') || -1) };
       p.live = /^https?:/.test(href);
       p.kind = /\.(mp4|webm)(\?|$)/i.test(full) ? 'video' : p.live ? 'site' : 'shot';
       // long screenshots have a light copy made for the page; other pictures are used as they are
@@ -49,11 +54,11 @@
     });
     var order = all('.filter-tab', sec).map(function (t) { return t.getAttribute('data-filter'); });
     function place(C) { return C.key === FIRST ? -1 : order.indexOf(C.key); }
-    return list.sort(function (x, y) { return place(x) - place(y); });
+    return list.sort(function (x, y) { return x.at - y.at || place(x) - place(y); });
   }
 
   /* ---------- pages ---------- */
-  function icon(C) { return /\.svg$/.test(C.icon) ? '<img alt="" src="' + opts.base + 'assets/icons/' + C.icon + '">' : line(C.icon); }
+  function icon(C) { return /^</.test(C.icon) ? line(C.icon) : '<img alt="" src="' + esc(/\//.test(C.icon) ? opts.url(C.icon) : opts.base + 'assets/icons/' + C.icon) + '">'; }
   function pic(p, alt) { return '<img alt="' + esc(alt) + '" src="' + esc(p.page) + '" data-small="' + esc(p.small) + '" decoding="async" draggable="false">'; }
   // the small picture is already loaded, so it shows until the sharp one arrives
   function under(p) { var u = p.small; try { u = encodeURI(decodeURI(u)); } catch (e) { /* keep as is */ } return ' style="background-image:url(&quot;' + esc(u) + '&quot;)"'; }
@@ -123,7 +128,7 @@
     else go(a, b, d);
   }
   function stop() { clearInterval(timer); }
-  function run() { stop(); if (!still && visible) timer = setInterval(function () { if (!document.hidden && !document.querySelector('.cms-lb')) step(1); }, 7000); }
+  function run() { stop(); if (!still && visible && !opts.edit) timer = setInterval(function () { if (!document.hidden && !document.querySelector('.cms-lb')) step(1); }, 7000); }
 
   /* ---------- the whole picture: full-length website, report or video, with zoom ---------- */
   function view(at) {
@@ -206,20 +211,28 @@
     sec.classList.add('has-book');
     // the page just changed height: a visitor who came in on a link such as #contact stays at that section
     var aim = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-    if (aim) requestAnimationFrame(function () { aim.scrollIntoView({ behavior: 'instant', block: 'start' }); });
+    if (aim && !opts.edit) requestAnimationFrame(function () { aim.scrollIntoView({ behavior: 'instant', block: 'start' }); });
   }
 
   window.PortfolioBook = {
     place: function (o) {
       var sec = document.getElementById('portfolio');
       if (!sec || !sec.querySelector('.filter-tabs') || !('IntersectionObserver' in window)) return;
-      var list = read(sec), now = JSON.stringify(list);
+      opts = o;
+      var list = read(sec), now = JSON.stringify(list), was = cats[c] && [cats[c].key, k];
       if (!list.length) { sec.classList.remove('has-book'); return; }
       if (now === sign) return;
-      sign = now; opts = o; cats = list; c = 0; k = 0; busy = false; queued = null;
+      sign = now; cats = list; c = 0; k = 0; busy = false; queued = null;
+      if (was && o.edit) cats.forEach(function (C, i) { if (C.key === was[0]) { c = i; k = Math.min(was[1], C.items.length - 1); } }); // stay on the page being edited
       if (!el) build(sec); else sec.classList.add('has-book');
       el.tabs.innerHTML = cats.map(function (C) { return '<button type="button" style="--c:' + C.color + ';--l:' + C.tint + '"><span class="pb-ti">' + icon(C) + '</span>' + esc(C.name) + '<i>' + C.items.length + '</i></button>'; }).join('');
       strip(); mark(); settle();
+    },
+    cats: function () { return cats.map(function (C) { return { key: C.key, from: C.from, name: C.name, color: C.color, icon: /^</.test(C.icon) ? '' : C.icon, n: C.items.length }; }); },
+    now: function () { return cats[c] ? cats[c].items[k].i : -1; },
+    show: function (i, scroll) {
+      cats.forEach(function (C, a) { C.items.forEach(function (p, b) { if (p.i === i && (a !== c || b !== k)) { busy = false; queued = null; c = a; k = b; strip(); mark(); settle(); } }); });
+      if (scroll && el) el.box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
 })();

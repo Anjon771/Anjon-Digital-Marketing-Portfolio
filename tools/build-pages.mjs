@@ -17,6 +17,15 @@ for (const f of ['index.html', 'page.html', 'admin/index.html']) write(f, rebase
 if (!fs.existsSync(path.join(site, 'content.json'))) write('content.json', '{}');
 const content = JSON.parse(read('content.json'));
 
+// Title, description and share picture set in the admin: written into the page itself, so Google and Facebook see them.
+const about = content.site || {};
+let home = read('index.html');
+const meta = (name, value) => { home = home.replace(new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*`), (_, a) => a + esc(value)); };
+if (about.title) { home = home.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(about.title)}</title>`); meta('og:title', about.title); meta('twitter:title', about.title); }
+if (about.description) ['description', 'og:description', 'twitter:description'].forEach((n) => meta(n, about.description));
+if (/^assets\//.test(about.image || '') && process.env.GITHUB_REPOSITORY_OWNER) ['og:image', 'twitter:image'].forEach((n) => meta(n, `https://${process.env.GITHUB_REPOSITORY_OWNER.toLowerCase()}.github.io${base}${about.image}`));
+write('index.html', home);
+
 // Pages created in the admin: one real file each, at /p/<slug>/
 const page = read('page.html');
 for (const p of content.pages || []) {

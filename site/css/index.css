@@ -1225,9 +1225,10 @@ body:not(.light-mode) .tl-wix { filter: brightness(0) invert(1); }
 .tm.go .st { animation: tm-hit .9s 1.65s var(--tm-e); }
 .tm.go .sp { animation: tm-burst .8s 1.65s ease-out; }
 /* three places: above (0), active (1), below (2). main.js sets --ch to the tallest card */
-.tm-list { --ch: 194px; --g: 20px; --out: 72px; position: relative; height: calc(var(--ch) * 3 + var(--g) * 2); padding: 0; margin: 0; list-style: none; }
+.tm-list { --ch: 194px; --g: 20px; --out: 72px; position: relative; height: calc((var(--ch) + var(--g)) * var(--n, 3) - var(--g)); padding: 0; margin: 0; list-style: none; }
 .tm-list li { position: absolute; left: var(--out); right: 0; top: 0; height: var(--ch); transition: transform .95s var(--tm-e); }
 .tm-list [data-p="1"] { transform: translate(calc(var(--out) * -1), calc(var(--ch) + var(--g))); z-index: 2; }
+.tm-list li:not([data-p="0"], [data-p="1"], [data-p="2"]) { visibility: hidden; transform: translateY(calc((var(--ch) + var(--g)) * 2)); transition: none; } /* further reviews wait for their turn */
 .tm-list [data-p="2"] { transform: translateY(calc((var(--ch) + var(--g)) * 2)); }
 .tm-list .tm-hop { animation: tm-hop .95s var(--tm-e); }
 .tm-list .tm-hopup { animation: tm-hopup .95s var(--tm-e); }

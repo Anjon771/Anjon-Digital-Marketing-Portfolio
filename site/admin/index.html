@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Admin</title>
+  <title>সাইট অ্যাডমিন</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261226zr">
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -36,14 +36,15 @@
 
   <div id="app" hidden>
     <header class="top">
-      <strong class="brand">Site admin</strong>
+      <strong class="brand">সাইট অ্যাডমিন</strong>
       <span id="status" class="muted"></span>
       <span class="grow"></span>
-      <div class="seg" id="device"><button data-w="100%" class="on" title="Desktop">Desktop</button><button data-w="390px" title="Phone">Phone</button></div>
-      <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
-      <button class="btn" id="discard">Discard</button>
-      <button class="btn primary" id="save">Save &amp; publish</button>
-      <button class="btn" id="logout">Log out</button>
+      <div class="seg" id="device"><button data-w="100%" class="on" title="Desktop">কম্পিউটার</button><button data-w="390px" title="Phone">ফোন</button></div>
+      <a class="btn" href="/" target="_blank" rel="noopener">সাইট দেখুন</a>
+      <button class="btn" id="undo" title="শেষ বদলটা ফিরিয়ে নিন" disabled>↶ ফিরিয়ে নিন</button>
+      <button class="btn" id="discard">সব বদল বাদ</button>
+      <button class="btn primary" id="save">সেভ করুন</button>
+      <button class="btn" id="logout">লগ আউট</button>
     </header>
     <div class="main">
       <aside class="side">
@@ -53,9 +54,10 @@
       <section class="preview"><iframe id="frame" title="Site preview"></iframe></section>
     </div>
   </div>
+  <button class="btn primary" id="see" type="button">প্রিভিউ দেখুন</button>
   <div id="toast" class="toast" role="status"></div>
-  <script src="/js/theme.js"></script>
-  <script src="/admin/github.js"></script>
-  <script src="/admin/admin.js"></script>
+  <script src="/js/theme.js?v=20261226zr"></script>
+  <script src="/admin/github.js?v=20261226zr"></script>
+  <script src="/admin/admin.js?v=20261226zr"></script>
 </body>
 </html>
