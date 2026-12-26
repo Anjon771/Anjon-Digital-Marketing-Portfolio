@@ -1608,7 +1608,7 @@ section {
     radial-gradient(60% 120% at 50% 0%, rgba(var(--accent-rgb), .06), transparent 60%),
     var(--bg-primary);
   border-top: 1px solid var(--border-color);
-  padding: clamp(1.4rem, 2.4vw, 2rem) 0 1.25rem;
+  padding: clamp(.8rem, 1.6vw, 1.1rem) 0 .75rem;
   overflow: hidden;
 }
 .footer::before {
@@ -1629,7 +1629,7 @@ section {
   justify-content: space-between;
   gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
   flex-wrap: wrap;
-  padding-bottom: clamp(1.1rem, 2vw, 1.5rem);
+  padding-bottom: clamp(.7rem, 1.4vw, .95rem);
 }
 .ft-bar .logo { flex: none; }
 .ft-nav {
@@ -1648,12 +1648,12 @@ section {
 .ft-link:hover { color: var(--text-primary); }
 
 .ft-bar .social-icons { flex: none; gap: .5rem; }
-.ft-bar .social-icon { width: 34px; height: 34px; }
-.ft-bar .social-icon svg { width: 15px; height: 15px; }
+.ft-bar .social-icon { width: 30px; height: 30px; }
+.ft-bar .social-icon svg { width: 14px; height: 14px; }
 
 .footer-bottom {
   border-top: 1px solid var(--border-color);
-  padding-top: 1.1rem;
+  padding-top: .75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1666,8 +1666,8 @@ section {
 .ft-bottom-right { display: flex; align-items: center; gap: 1rem; }
 .ft-top-btn {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -1676,7 +1676,7 @@ section {
   color: var(--text-secondary);
   transition: all var(--transition-base);
 }
-.ft-top-btn svg { width: 16px; height: 16px; }
+.ft-top-btn svg { width: 15px; height: 15px; }
 .ft-top-btn:hover {
   color: #fff;
   border-color: transparent;
