@@ -224,7 +224,6 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('.filter-tab')) return;
     var f = e.target.closest('.filter-tab').getAttribute('data-filter'), only = isUgc(f);
-    if (wall) { fillWall(f); return; }
     var g = document.querySelector('.projects-grid'); if (g) g.classList.toggle('expanded', f !== 'all');
     var w = document.querySelector('.cms-more-wrap'); if (w) w.remove();
     if (f === 'all') ensureMore(); // "All" goes back to the short list, so the UGC Ads part below stays in reach
@@ -264,81 +263,6 @@
     grid.classList.remove('expanded');
     var more = document.querySelector('.cms-more-wrap'); if (more) more.remove();
     ensureMore();
-  }
-
-  /* ---------- project wall: tilted columns of projects that drift past; the full list opens below ---------- */
-  var wall = null, wallKind = 'all';
-  function catOf(c) { return c.getAttribute('data-category') || ''; }
-  function wallCards(kind) {
-    var all = Array.prototype.slice.call(document.querySelectorAll('.portfolio .project-card'));
-    if (kind !== 'all') return all.filter(function (c) { return catOf(c) === kind; }).slice(0, 24);
-    // "All": the types take turns; the video ads have their own row below the wall
-    var by = {}, order = [], out = [];
-    all.forEach(function (c) { var k = catOf(c); if (isUgc(k)) return; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(c); });
-    for (var i = 0; i < 6 && out.length < 24; i++) order.forEach(function (k) {
-      var c = by[k][i]; if (!c || out.length > 23) return;
-      if (i && !c.querySelector('a[href^="http"]')) return; // one report of each kind, the rest are websites
-      out.push(c);
-    });
-    return out;
-  }
-  function wallTile(card, copy, n) {
-    var img = card.querySelector('.project-image'), a = card.querySelector('.project-link'), cat = card.querySelector('.project-category');
-    if (!img || img.tagName !== 'IMG') return null;
-    var title = (card.querySelector('.project-title') || {}).textContent || '', full = img.getAttribute('data-full') || img.getAttribute('src'), src = img.getAttribute('src');
-    var live = a && /^https?:/.test(a.getAttribute('href')), site = /\/projects\/full\//.test(full) && live;
-    var pic = h('img', { src: site ? full.replace('/full/', '/wall/').replace(/\.\w+$/, '.webp') : src, alt: copy ? '' : (img.getAttribute('alt') || title), loading: 'lazy', decoding: 'async' });
-    pic.onerror = function () { pic.onerror = null; pic.src = src; }; // a project added in the admin has no wall picture
-    var tile = h(live ? 'a' : 'button', { class: 'pw-tile' + (isUgc(catOf(card)) ? ' is-video' : site ? (n % 3 ? '' : ' is-tall') : ' is-flat'), 'aria-label': title }, [
-      pic, h('span', { class: 'pw-cap' }, [h('b', { text: title }), h('i', { text: cat ? cat.textContent : '' })])]);
-    if (live) { tile.href = a.getAttribute('href'); tile.target = '_blank'; tile.rel = 'noopener'; }
-    else { tile.type = 'button'; tile.addEventListener('click', function () { openBox(full, title); }); }
-    if (copy) { tile.setAttribute('aria-hidden', 'true'); tile.tabIndex = -1; }
-    return tile;
-  }
-  function fillWall(kind) {
-    wallKind = kind;
-    var list = wallCards(kind), cols = wall.cols, sets = [[], [], []];
-    if (!list.length) return;
-    for (var i = 0; i < Math.max(isUgc(kind) || list[0].querySelector('a[href^="http"]') ? 12 : 24, list.length); i++) sets[i % 3].push({ c: list[i % list.length], copy: i >= list.length });
-    cols.forEach(function (col, j) {
-      col.innerHTML = '';
-      [0, 1].forEach(function (again) { sets[j].forEach(function (x, n) { var t = wallTile(x.c, again || x.copy, n + j); if (t) col.appendChild(t); }); });
-      col.style.animationDuration = sets[j].length * [9, 10.5, 8][j] + 's';
-    });
-    wall.stage.classList.remove('is-new'); void wall.stage.offsetWidth; wall.stage.classList.add('is-new');
-    syncWall();
-  }
-  function syncWall() {
-    var sec = wall.sec, all = wallKind === 'all', only = isUgc(wallKind), open = sec.classList.contains('pw-open');
-    var grid = sec.querySelector('.projects-grid'), part = sec.querySelector('.ugc-part'), tab = sec.querySelector('.filter-tab.active');
-    var n = all ? grid.children.length : Array.prototype.filter.call(sec.querySelectorAll('.project-card'), function (c) { return catOf(c) === wallKind; }).length;
-    var old = sec.querySelector('.cms-more-wrap'); if (old) old.remove();
-    grid.classList.add('expanded'); grid.classList.toggle('hidden', only);
-    if (part) { part.classList.toggle('hidden', !all && !only); part.classList.toggle('is-open', only && open); }
-    wall.more.textContent = open ? 'Hide the list' : 'Show all ' + n + ' ' + (all || !tab ? 'projects' : tab.textContent);
-    wall.more.setAttribute('aria-expanded', open);
-  }
-  function placeWall() {
-    var sec = document.getElementById('portfolio'), grid = sec && sec.querySelector('.projects-grid'), tabs = sec && sec.querySelector('.filter-tabs');
-    if (EDIT || !grid || !tabs || !grid.children.length) return;
-    if (!wall) {
-      var box = sec.querySelector('.container'), head = box.firstElementChild;
-      var cols = [0, 1, 2].map(function () { return h('div', { class: 'pw-col' }); });
-      var stage = h('div', { class: 'pw-stage' }, cols), more = h('button', { class: 'btn btn-primary pw-more', type: 'button' });
-      var text = h('div', { class: 'pw-text' }, [head, h('p', { class: 'pw-intro', text: 'Websites, stores, ads and automation. Pick a type to see that work.' }), tabs, more]);
-      var top = h('div', { class: 'pw' }, [h('div', { class: 'container' }, [text]), h('div', { class: 'pw-view' }, [stage])]);
-      sec.insertBefore(top, box); sec.classList.add('has-wall');
-      wall = { sec: sec, stage: stage, cols: cols, more: more };
-      more.addEventListener('click', function () {
-        var open = sec.classList.toggle('pw-open'); syncWall();
-        if (open) box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      });
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { top.classList.toggle('is-live', e[0].isIntersecting); }).observe(top);
-      else top.classList.add('is-live');
-    }
-    var sign = Array.prototype.map.call(sec.querySelectorAll('.project-title'), function (t) { return t.textContent; }).join('|');
-    if (sign !== wall.sign) { wall.sign = sign; fillWall('all'); } else syncWall();
   }
 
   /* ---------- apply everything ---------- */
@@ -519,7 +443,6 @@
     }
     placeUgc();
     ensureMore();
-    placeWall();
     function load(url) { return fetch(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
     function filled(c) { return c && typeof c === 'object' && Object.keys(c).length; }
     // GitHub Pages: content.json is what the admin saved. Netlify: the API serves it.
@@ -527,7 +450,7 @@
       if (filled(c)) return c;
       return load(BASE + 'content.default.json').then(function (d) { d = d || {}; d.__default = true; return d; });
     }).then(function (c) {
-      if (c && typeof c === 'object') { content = c; apply(); placeUgc(); placeWall(); }
+      if (c && typeof c === 'object') { content = c; apply(); placeUgc(); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
