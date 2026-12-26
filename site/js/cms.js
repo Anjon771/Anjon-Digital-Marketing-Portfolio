@@ -223,16 +223,17 @@
 
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('.filter-tab')) return;
-    var g = document.querySelector('.projects-grid'); if (g) g.classList.add('expanded');
-    var w = document.querySelector('.cms-more-wrap'); if (w) w.remove();
-    var part = document.querySelector('.ugc-part'); if (!part) return;
     var f = e.target.closest('.filter-tab').getAttribute('data-filter'), only = isUgc(f);
+    var g = document.querySelector('.projects-grid'); if (g) g.classList.toggle('expanded', f !== 'all');
+    var w = document.querySelector('.cms-more-wrap'); if (w) w.remove();
+    if (f === 'all') ensureMore(); // "All" goes back to the short list, so the UGC Ads part below stays in reach
+    var part = document.querySelector('.ugc-part'); if (!part) return;
     part.classList.toggle('hidden', f !== 'all' && !only);
     part.classList.toggle('is-open', only);
     if (g) g.classList.toggle('hidden', only);
   });
 
-  /* ---------- UGC Ads: the video projects get their own row above the other projects ---------- */
+  /* ---------- UGC Ads: the video projects get their own row below the other projects ---------- */
   function placeUgc() {
     var grid = document.querySelector('.projects-grid');
     if (!grid || EDIT) return;
@@ -252,7 +253,7 @@
     function sync() { prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 4; }
     row.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
     grid.parentNode.insertBefore(h('div', { class: 'ugc-part' }, [
-      h('div', { class: 'ugc-head' }, [h('h3', { class: 'ugc-title', text: 'UGC Ads' }), h('div', { class: 'ugc-arrows' }, [prev, next])]), row]), grid);
+      h('div', { class: 'ugc-head' }, [h('h3', { class: 'ugc-title', text: 'UGC Ads' }), h('div', { class: 'ugc-arrows' }, [prev, next])]), row]), grid.nextSibling);
     sync();
     // the projects left in the grid close the gaps
     Array.prototype.forEach.call(grid.children, function (c, i) {
