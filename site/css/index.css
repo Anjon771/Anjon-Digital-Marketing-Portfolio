@@ -2469,8 +2469,12 @@ body.light-mode .mobile-menu .nav-link { color: var(--text-primary); }
 .pb-shot.is-shot { background: color-mix(in srgb, var(--c) 26%, #F4F1EA); display: grid; place-items: center; padding: 30px; }
 .pb-shot.is-shot > img { position: static; width: auto; max-width: calc(100cqw); max-height: calc(100cqh); border-radius: 12px; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .47); }
 .pb-shot.is-video { background: #0b0f19; }
-.pb-shot.is-video > img, .pb-shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pb-shot button { position: absolute; inset: 0; z-index: 4; }
+.pb-shot.is-video > img, .pb-shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pb-shot.is-video > .pb-back { object-fit: cover; filter: blur(16px) brightness(.62); transform: scale(1.15); }
+.pb-shot button { position: absolute; inset: 0; z-index: 4; cursor: zoom-in; }
+.pb-shot button span { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 99px; background: rgba(11, 15, 25, .86); color: #fff; font: 600 13px var(--font-heading); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); transition: background .3s; }
+.pb-shot button:hover span { background: var(--c); }
+.pb-shot button svg { width: 15px; height: 15px; }
 .pb-shot button:focus-visible { outline-offset: -4px; }
 .pb-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; z-index: 5; animation: pb-flip 1.05s cubic-bezier(.6, .05, .3, 1) forwards; }
 .pb-leaf.is-back { animation-direction: reverse; }
@@ -2499,6 +2503,22 @@ body.light-mode .mobile-menu .nav-link { color: var(--text-primary); }
 .pb-strip img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .pb-strip button:hover { opacity: 1; }
 .pb-strip .is-on { opacity: 1; box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 0 4px var(--text-primary); }
+/* the whole picture, opened from the book */
+.cms-lb.pb-view { background: #070a13; }
+.pb-view-top { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; background: #0b0f19; border-bottom: 1px solid rgba(255, 255, 255, .1); color: #fff; }
+.pb-view-top > div { flex: 1; min-width: 0; }
+.pb-view-top b { display: block; font: 600 16px/1.3 var(--font-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-view-top i { font: 400 13px/1.3 var(--font-body); color: #a3aec1; }
+.pb-view .pb-btn { width: auto; min-height: 44px; flex: none; }
+.pb-view [hidden] { display: none !important; }
+.pb-view .pb-arrow, body.light-mode .pb-view .pb-arrow { color: #fff; border-color: rgba(255, 255, 255, .3); width: 46px; height: 46px; }
+.pb-view .pb-arrow:hover, body.light-mode .pb-view .pb-arrow:hover { background: #fff; color: #0b0f19; }
+.pb-view .cms-lb-scroll { min-height: 0; padding: 16px 16px 96px; justify-content: safe center; outline: none; overscroll-behavior: contain; }
+.pb-view .cms-lb-scroll img { width: 100%; max-width: 1200px; margin-block: auto; flex: none; cursor: zoom-in; }
+.pb-view.is-zoomed .cms-lb-scroll img { width: 170%; max-width: none !important; cursor: zoom-out; }
+.pb-view .cms-lb-scroll video { height: calc((100dvh - 12rem) / var(--z, 1)); }
+.pb-view-nav { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 99px; background: rgba(11, 15, 25, .92); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 34px rgba(0, 0, 0, .5); }
+.pb-zoom { min-height: 46px; min-width: 124px; padding: 0 18px; border-radius: 99px; background: #fff; color: #0b0f19; font: 600 14.5px var(--font-heading); white-space: nowrap; }
 body.light-mode .pb-book::before { box-shadow: 0 40px 60px -26px rgba(15, 23, 42, .5), 0 0 0 1px rgba(15, 23, 42, .06); }
 body.light-mode .pb-tabs button { background: #e6e9f0; color: #374151; }
 body.light-mode .pb-tabs button:hover { background: #d9dee8; color: #111827; }
@@ -2554,6 +2574,13 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
   .pb-text p { max-width: none; font-size: 12.5px; line-height: 1.4; margin-bottom: 11px; }
   .pb-btn { width: 100%; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; font-size: 13px; flex: none; }
   .pb-btn svg { width: 14px; height: 14px; }
+  .pb-shot button span { right: 8px; bottom: 8px; padding: 8px 11px; font-size: 12px; gap: 6px; }
+  .pb-shot button svg { width: 13px; height: 13px; }
+  .pb-view-top { padding: 8px 10px; gap: 8px; }
+  .pb-view-top b { font-size: 15px; }
+  .pb-view .pb-btn { padding: 0 14px; }
+  .pb-view .cms-lb-scroll { padding: 8px 8px 92px; }
+  .pb-view.is-zoomed .cms-lb-scroll img { width: 260%; }
   .pb-shot.is-shot { padding: 9px; }
   .pb-shot.is-shot > img { border-radius: 6px; }
   .pb-bar { gap: 8px; margin-top: 18px; }

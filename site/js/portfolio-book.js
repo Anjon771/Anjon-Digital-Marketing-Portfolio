@@ -7,7 +7,7 @@
   var saveData = !!(navigator.connection && navigator.connection.saveData);
   function line(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   function bold(d) { return line('<path d="' + d + '"/>').replace('1.9', '2.4'); }
-  var UP = bold('M7 17 17 7M8 7h9v9'), NEXT = bold('M5 12h14M13 6l6 6-6 6'), PREV = bold('M19 12H5M11 6l-6 6 6 6'), PLAY = bold('M8 5v14l11-7z');
+  var UP = bold('M7 17 17 7M8 7h9v9'), NEXT = bold('M5 12h14M13 6l6 6-6 6'), PREV = bold('M19 12H5M11 6l-6 6 6 6'), PLAY = bold('M8 5v14l11-7z'), WIDE = bold('M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6'), CROSS = bold('M6 6l12 12M18 6 6 18');
   // page colour, icon colour on the dark tab, icon (a file name is a brand logo)
   var LOOK = {
     'ugc-ads': ['#c2410c', '#ff9a62', '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10.5 9 4 3-4 3z"/>'],
@@ -66,17 +66,17 @@
     return '<div class="pb-page pb-l" style="--c:' + C.color + '"><div class="pb-text"><div class="pb-kind"><span class="pb-ic">' + icon(C) + '</span>' + esc(C.name) + '<b>' + (k + 1) + ' / ' + n + '</b></div>' +
       '<div class="pb-fan"><div>' + fan + '</div></div><h3 class="pb-title">' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p>' +
       (p.live ? '<a class="pb-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.label || 'View Live') + ' ' + UP + '</a>'
-        : '<button type="button" class="pb-btn" data-open>' + (p.kind === 'video' ? 'Watch with sound ' + PLAY : 'View full size ' + UP) + '</button>') + '</div></div>';
+        : '<button type="button" class="pb-btn" data-open>' + (p.kind === 'video' ? 'Watch with sound ' + PLAY : 'See full image ' + WIDE) + '</button>') + '</div></div>';
   }
   function right(c, k, on) {
     var C = cats[c], p = C.items[k], film = on && p.kind === 'video' && !still && !saveData;
-    return '<div class="pb-page pb-r" style="--c:' + C.color + '"><div class="pb-shot is-' + p.kind + '"' + (p.kind === 'site' ? under(p) : '') + '>' + pic(p, p.title) +
+    return '<div class="pb-page pb-r" style="--c:' + C.color + '"><div class="pb-shot is-' + p.kind + '"' + (p.kind === 'site' ? under(p) : '') + '>' + (p.kind === 'video' ? '<img class="pb-back" alt="" src="' + esc(p.small) + '">' : '') + pic(p, p.title) +
       (film ? '<video src="' + esc(p.full) + '" poster="' + esc(p.small) + '" muted loop playsinline preload="metadata"></video>' : '') +
-      '<button type="button" data-open aria-label="Open ' + esc(p.title) + '"></button></div></div>';
+      '<button type="button" data-open aria-label="See ' + esc(p.title) + ' in full"><span>' + WIDE + (p.kind === 'video' ? 'Full video' : 'Full image') + '</span></button></div></div>';
   }
   function settle() { // the page at rest: the screenshot scrolls, the video plays
     el.book.innerHTML = left(c, k) + right(c, k, true);
-    var shot = el.book.querySelector('.pb-shot'), img = shot.querySelector('img');
+    var shot = el.book.querySelector('.pb-shot'), img = shot.querySelector('img:not(.pb-back)');
     function roll() { var r = img.naturalHeight / img.naturalWidth; if (r > 1.3 && !still) { shot.style.setProperty('--d', Math.max(7, r * 7) + 's'); shot.classList.add('is-rolling'); } }
     if (shot.classList.contains('is-site')) { if (img.complete && img.naturalWidth) roll(); else img.addEventListener('load', roll); }
     film();
@@ -125,6 +125,56 @@
   function stop() { clearInterval(timer); }
   function run() { stop(); if (!still && visible) timer = setInterval(function () { if (!document.hidden && !document.querySelector('.cms-lb')) step(1); }, 7000); }
 
+  /* ---------- the whole picture: full-length website, report or video, with zoom ---------- */
+  function view(at) {
+    var list = cats[c].items, i = at, from = document.activeElement, box = document.createElement('div'), live = true;
+    box.className = 'cms-lb pb-view'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.style.setProperty('--c', cats[c].color);
+    box.innerHTML = '<div class="pb-view-top"><div><b></b><i></i></div><a class="pb-btn" target="_blank" rel="noopener"></a><button type="button" class="pb-arrow" data-x aria-label="Close">' + CROSS + '</button></div><div class="cms-lb-scroll" tabindex="0"></div>' +
+      '<div class="pb-view-nav"><button type="button" class="pb-arrow" data-by="-1" aria-label="Previous project">' + PREV + '</button><button type="button" class="pb-zoom"></button><button type="button" class="pb-arrow" data-by="1" aria-label="Next project">' + NEXT + '</button></div>';
+    var pane = box.querySelector('.cms-lb-scroll'), zoom = box.querySelector('.pb-zoom'), link = box.querySelector('.pb-btn');
+    function show() {
+      var p = list[i];
+      box.setAttribute('aria-label', p.title); box.querySelector('b').textContent = p.title; box.querySelector('i').textContent = cats[c].name + ' \u00b7 ' + (i + 1) + ' / ' + list.length;
+      link.hidden = !p.live; if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
+      zoom.hidden = p.kind === 'video'; size(false);
+      if (p.kind === 'video') pane.innerHTML = '<video src="' + esc(p.full) + '" poster="' + esc(p.small) + '" controls autoplay playsinline></video>';
+      else {
+        pane.innerHTML = '<img alt="' + esc(p.title) + '" src="' + esc(p.page) + '">';
+        var img = pane.firstChild, big = new Image();
+        var fit = function () { if (img.naturalWidth) img.style.maxWidth = Math.min(1200, img.naturalWidth * 1.6) + 'px'; };
+        img.onload = fit; img.onerror = function () { img.onerror = null; img.src = p.small; };
+        if (p.full !== p.page) { big.onload = function () { if (list[i] === p) img.src = p.full; }; big.src = p.full; }
+      }
+      pane.scrollTop = pane.scrollLeft = 0;
+    }
+    function size(on, x, y) { // x, y: the tapped point stays under the finger
+      var img = pane.querySelector('img'), a = img && img.getBoundingClientRect();
+      box.classList.toggle('is-zoomed', on); zoom.textContent = on ? 'Fit to screen' : 'Zoom in';
+      if (img && a.width && x !== undefined) { var b = img.getBoundingClientRect(), f = b.width / a.width; pane.scrollLeft += b.left + (x - a.left) * f - x; pane.scrollTop += b.top + (y - a.top) * f - y; }
+    }
+    function by(d) { i = (i + d + list.length) % list.length; show(); }
+    function shut() {
+      if (!live) return; live = false;
+      box.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', keys); window.removeEventListener('popstate', shut);
+      if (history.state && history.state.pbView) history.back();
+      if (i !== k) go(c, i, i > k ? 1 : -1);
+      if (from && from.isConnected) from.focus({ preventScroll: true });
+      stop();
+    }
+    function keys(e) { if (e.key === 'Escape') shut(); else if (e.key === 'ArrowRight') by(1); else if (e.key === 'ArrowLeft') by(-1); }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-by]');
+      if (b) by(+b.getAttribute('data-by'));
+      else if (e.target.closest('.pb-zoom')) { var v = pane.getBoundingClientRect(); size(!box.classList.contains('is-zoomed'), v.left + v.width / 2, v.top + v.height / 3); }
+      else if (e.target.tagName === 'IMG') size(!box.classList.contains('is-zoomed'), e.clientX, e.clientY);
+      else if (e.target.closest('[data-x]') || e.target === pane) shut();
+    });
+    document.addEventListener('keydown', keys);
+    history.pushState({ pbView: 1 }, ''); window.addEventListener('popstate', shut); // the phone's Back button closes the picture
+    document.body.style.overflow = 'hidden'; document.body.appendChild(box); show(); pane.focus({ preventScroll: true });
+  }
+
   /* ---------- build once ---------- */
   function build(sec) {
     var box = document.createElement('div');
@@ -140,8 +190,7 @@
     el.strip.addEventListener('click', jump);
     el.book.addEventListener('click', function (e) {
       if (jump(e) || busy || !e.target.closest('[data-open]')) return;
-      var p = cats[c].items[k];
-      if (p.live) window.open(p.href, '_blank', 'noopener'); else opts.open(p.full, p.title);
+      view(k);
     });
     // a project added in the admin may have no light copy: fall back to its own picture
     el.book.addEventListener('error', function (e) { var i = e.target, s = i.tagName === 'IMG' && i.getAttribute('data-small'); if (s) { i.removeAttribute('data-small'); i.src = s; } }, true);
