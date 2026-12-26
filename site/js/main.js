@@ -341,26 +341,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================
-     SERVICES — open one panel, fold the others
+     SERVICES — turn the dial to the chosen service
      ========================================================== */
-  document.querySelectorAll('.sv-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
+  const dial = document.querySelector('.sv');
+  const services = dial ? Array.from(dial.querySelectorAll('.sv-panel')) : [];
+  services.forEach((panel, n) => {
+    panel.querySelector('.sv-tab').addEventListener('click', () => {
       if (document.body.classList.contains('cms-editing')) return;
-      const panel = tab.closest('.sv-panel');
-      const stacked = window.matchMedia('(max-width: 1199px)').matches;
-      const open = !(stacked && panel.classList.contains('is-open'));
-      panel.parentNode.querySelectorAll('.sv-panel').forEach(p => {
-        const on = p === panel && open;
-        p.classList.toggle('is-open', on);
-        p.querySelector('.sv-tab').setAttribute('aria-expanded', String(on));
+      dial.setAttribute('data-open', n + 1);
+      services.forEach((p, i) => {
+        const tab = p.querySelector('.sv-tab');
+        const from = Number(p.style.getPropertyValue('--d'));
+        const to = ((i - n + 10) % 7) - 3; // stops away from the pointer, -3 to 3
+        p.classList.toggle('is-jump', Math.abs(to - from) > 3); // goes round the hidden side
+        p.classList.toggle('is-open', p === panel);
+        p.style.setProperty('--d', to);
+        tab.classList.toggle('is-far', Math.abs(to) > 2);
+        tab.setAttribute('aria-expanded', String(p === panel));
       });
-      // on phones the panel above folds up, so bring the tapped one back into view
-      if (stacked && open) setTimeout(() => {
-        const top = panel.getBoundingClientRect().top;
-        const header = document.getElementById('header');
-        const min = (header ? header.offsetHeight : 0) + 12;
-        if (top < min) window.scrollBy({ top: top - min, behavior: 'smooth' });
-      }, 470);
     });
   });
 
