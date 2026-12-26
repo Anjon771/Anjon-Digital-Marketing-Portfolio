@@ -631,27 +631,62 @@ document.addEventListener('DOMContentLoaded', () => {
   const box = document.querySelector('.rn');
   if (!box) return;
   const svg = box.querySelector('.rn-lines');
-  const photo = box.querySelector('.rn-me img');
+  const me = box.querySelector('.rn-me');
+  const work = box.querySelector('.rn-work');
+  const photo = me.querySelector('img');
   const nodes = [...box.querySelectorAll('.rn-node')];
+  const upright = window.matchMedia('(max-width: 1000px)');
+
+  // Computer: facts on the left, photo in the middle, work on the right
+  function sidePath(n, p, b, fact) {
+    const midY = p.top - b.top + p.height / 2;
+    const y = n.top - b.top + n.height / 2;
+    const x1 = (fact ? n.right : p.right) - b.left;
+    const x2 = (fact ? p.left : n.left) - b.left;
+    const y1 = fact ? y : midY;
+    const y2 = fact ? midY : y;
+    const half = (x1 + x2) / 2;
+    return `M${x1} ${y1}C${half} ${y1} ${half} ${y2} ${x2} ${y2}`;
+  }
+
+  // Tablet and phone: facts run down into the photo, then one trunk branches off to each work card
+  function uprightPath(n, p, b, fact) {
+    const midX = p.left - b.left + p.width / 2;
+    const x = n.left - b.left + n.width / 2;
+    if (fact) {
+      const y1 = n.bottom - b.top, y2 = p.top - b.top, half = (y1 + y2) / 2;
+      return `M${x} ${y1}C${x} ${half} ${midX} ${half} ${midX} ${y2}`;
+    }
+    const start = me.getBoundingClientRect().bottom - b.top + 6;
+    const y = n.top - b.top + n.height / 2;
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      const rail = 7, bend = work.getBoundingClientRect().top - b.top + 8, half = (start + bend) / 2;
+      return `M${midX} ${start}C${midX} ${half + 8} ${rail} ${half - 8} ${rail} ${bend}V${y - 14}Q${rail} ${y} ${rail + 14} ${y}H${n.left - b.left}`;
+    }
+    if (n.width > b.width * 0.8) return `M${midX} ${start}V${n.top - b.top}`;
+    const side = x < midX ? -1 : 1;
+    return `M${midX} ${start}V${y - 14}Q${midX} ${y} ${midX + side * 14} ${y}H${(side < 0 ? n.right : n.left) - b.left}`;
+  }
+
   function draw() {
     const b = box.getBoundingClientRect();
     if (!b.width || getComputedStyle(svg).display === 'none') return;
     const p = photo.getBoundingClientRect();
-    const midY = p.top - b.top + p.height / 2;
     svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
     svg.innerHTML = nodes.map((node, i) => {
       const n = node.getBoundingClientRect();
-      const y = n.top - b.top + n.height / 2;
-      const before = !!node.closest('.rn-facts');
-      const x1 = (before ? n.right : p.right) - b.left;
-      const x2 = (before ? p.left : n.left) - b.left;
-      const y1 = before ? y : midY;
-      const y2 = before ? midY : y;
-      const half = (x1 + x2) / 2;
-      const d = `M${x1} ${y1}C${half} ${y1} ${half} ${y2} ${x2} ${y2}`;
+      const fact = !!node.closest('.rn-facts');
+      const d = upright.matches ? uprightPath(n, p, b, fact) : sidePath(n, p, b, fact);
       const color = getComputedStyle(node).getPropertyValue('--c');
       return `<path class="rn-base" d="${d}"/><path class="rn-pulse" d="${d}" pathLength="100" style="stroke:${color};animation-delay:${-i * 0.55}s"/>`;
     }).join('');
+    // On long lines keep the light short, and let it take longer to arrive
+    if (upright.matches) svg.querySelectorAll('.rn-pulse').forEach(path => {
+      const length = path.getTotalLength();
+      const dash = Math.min(9, 3400 / length);
+      path.style.strokeDasharray = `${dash} ${100 - dash}`;
+      path.style.animationDuration = Math.max(2.6, length / 190) + 's';
+    });
   }
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(box);
   else window.addEventListener('resize', draw);
