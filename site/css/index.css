@@ -761,12 +761,26 @@ section {
   background: var(--accent-gradient);
 }
 
-/* boxless: full-colour logos sitting straight on the background */
-.tech-icons {
+/* auto-scrolling logo marquee (boxless, full-colour) */
+.tech-marquee {
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.tech-track {
   display: flex;
   align-items: center;
-  gap: clamp(.85rem, 1.8vw, 1.4rem);
-  flex-wrap: wrap;
+  gap: clamp(1.6rem, 3.4vw, 3rem);
+  width: max-content;
+  animation: tech-scroll 28s linear infinite;
+}
+.tech-marquee:hover .tech-track { animation-play-state: paused; }
+
+@keyframes tech-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }
 
 .tech-icon {
@@ -777,18 +791,25 @@ section {
   border-radius: 0;
   box-shadow: none;
   padding: 0;
+  flex: none;
   display: inline-flex;
   color: var(--brand, var(--accent));
   transition: transform var(--transition-base), filter var(--transition-base);
 }
 .tech-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: block;
 }
 .tech-icon:hover {
   transform: translateY(-4px) scale(1.12);
   filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--brand, var(--accent)) 55%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-track { animation: none; flex-wrap: wrap; width: auto; }
+  .tech-track .tech-icon[aria-hidden="true"] { display: none; }
+  .tech-marquee { -webkit-mask-image: none; mask-image: none; }
 }
 
 /* ============================================================
