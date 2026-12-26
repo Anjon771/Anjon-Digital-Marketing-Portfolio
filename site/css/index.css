@@ -751,13 +751,36 @@ section {
   margin-bottom: var(--space-md);
 }
 
+/* Sliding row: four identical sets, moved by exactly one set for a seamless loop */
 .tech-icons {
+  overflow: hidden;
+  padding: 6px 0;
+  margin: -6px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.tech-track {
   display: flex;
+  width: max-content;
+  animation: tech-slide 26s linear infinite;
+}
+.tech-set {
+  display: flex;
+  flex: none;
   gap: var(--space-md);
-  flex-wrap: wrap;
+  padding-right: var(--space-md);
+}
+.tech-icons:hover .tech-track { animation-play-state: paused; }
+@keyframes tech-slide { to { transform: translateX(-25%); } }
+@media (prefers-reduced-motion: reduce) {
+  .tech-icons { -webkit-mask-image: none; mask-image: none; }
+  .tech-track { width: auto; animation: none; }
+  .tech-set { flex: 1 1 auto; flex-wrap: wrap; padding-right: 0; }
+  .tech-set[aria-hidden] { display: none; }
 }
 
 .tech-icon {
+  flex: none;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
@@ -778,10 +801,20 @@ section {
   box-shadow: var(--shadow-glow);
 }
 
-.tech-icon svg {
-  width: 24px;
-  height: 24px;
+.tech-logo {
+  width: 26px;
+  height: 26px;
+  position: relative;
+  z-index: 0;
+  background: center / contain no-repeat;
 }
+/* These marks have see-through lettering: back it with white, as in the official logos */
+.tl-wp::before, .tl-woo::before { content: ""; position: absolute; z-index: -1; background: #fff; }
+.tl-wp, .tl-woo { background-size: 0 0; }
+.tl-wp::after, .tl-woo::after { content: ""; position: absolute; inset: 0; background: inherit; background-size: contain; }
+.tl-wp::before { inset: 1px; border-radius: 50%; }
+.tl-woo::before { inset: 7px 1px 8px; border-radius: 2px; }
+body:not(.light-mode) .tl-wix { filter: brightness(0) invert(1); }
 
 /* ============================================================
    9. ABOUT SECTION
@@ -1785,10 +1818,6 @@ section {
 
   .floating-card {
     display: none;
-  }
-
-  .tech-icons {
-    justify-content: center;
   }
 
   .services-grid {
