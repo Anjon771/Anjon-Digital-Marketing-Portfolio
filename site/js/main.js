@@ -461,6 +461,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================
      10. CONTACT FORM — validation + submission
      ========================================================== */
+  document.querySelectorAll('link[data-late]').forEach(l => { l.media = 'all'; }); // fonts load without holding up the page
+
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('submit-btn');
   const formMessage = document.getElementById('form-message');
@@ -470,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (contactForm) {
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (submitBtn.disabled) return; // already on its way
 
       // Check honeypot
       const honeypot = document.getElementById('hp-website');
@@ -510,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isValid) return;
 
       // Show loading state
+      submitBtn.disabled = true;
       submitBtn.classList.add('loading');
       const sendLabel = submitBtn.querySelector('.btn-text').textContent;
       submitBtn.querySelector('.btn-text').textContent = 'Sending...';
@@ -517,7 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // Send the message for real. FormSubmit forwards it to FORM_EMAIL.
       // The very first submission sends an activation email to that address:
       // click "Activate Form" in it once, then every message arrives normally.
-      const FORM_EMAIL = (window.CMS_PROFILE || {}).formEmail || 'anjonbarua771@gmail.com';
+      const saved = (window.CMS_PROFILE || {}).formEmail;
+      const FORM_EMAIL = emailRegex.test(saved || '') ? saved : 'anjonbarua771@gmail.com';
       const chat = document.querySelector('#contact [data-cms-net="whatsapp"]');
       const services = Array.from(document.querySelectorAll('.project-tag.selected'))
         .map(tag => tag.getAttribute('data-tag'));
@@ -534,7 +539,23 @@ document.addEventListener('DOMContentLoaded', () => {
         _honey: document.getElementById('hp-website').value
       };
 
-      fetch('https://formsubmit.co/ajax/' + FORM_EMAIL, {
+      // The mail service is sometimes slow or down. Other ways to send are offered
+      // after 15 seconds, and the wait ends after 90.
+      const offerOtherWays = (lead) => {
+        if (!formMessage) return;
+        const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text, target: '_blank', rel: 'noopener noreferrer' });
+        const body = message + '\n\n' + name + '\n' + email + '\nServices: ' + payload.services + '\nBudget: ' + payload.budget;
+        formMessage.className = 'form-message error-msg';
+        formMessage.replaceChildren(lead + ' ',
+          link('mailto:' + FORM_EMAIL + '?subject=' + encodeURIComponent(payload.subject) + '&body=' + encodeURIComponent(body), 'send it as an email'),
+          ' or ', link(chat ? chat.href : 'https://wa.link/rfzp5w', 'message me on WhatsApp'), '.');
+        formMessage.style.display = 'block';
+      };
+      const wait = new AbortController();
+      const slow = setTimeout(() => offerOtherWays('This is taking longer than usual. You can keep waiting, or'), 15000);
+      const tooLong = setTimeout(() => wait.abort(), 90000);
+      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(FORM_EMAIL), {
+        signal: wait.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
@@ -543,6 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(({ ok, data }) => {
           if (!ok || String(data.success) !== 'true') throw new Error(data.message || 'Send failed');
           contactForm.reset();
+          if (formMessage) formMessage.style.display = 'none';
           document.querySelectorAll('.project-tag.selected').forEach(tag => {
             tag.classList.remove('selected');
             tag.setAttribute('aria-pressed', 'false');
@@ -551,14 +573,11 @@ document.addEventListener('DOMContentLoaded', () => {
           contactForm.style.display = 'none';
           if (successWrapper) successWrapper.classList.add('visible');
         })
-        .catch(() => {
-          if (formMessage) {
-            formMessage.className = 'form-message error-msg';
-            formMessage.innerHTML = 'Sorry, your message could not be sent. Please email <a href="mailto:' + FORM_EMAIL + '">' + FORM_EMAIL + '</a> or <a href="' + (chat ? chat.href : 'https://wa.link/rfzp5w') + '" target="_blank" rel="noopener noreferrer">message me on WhatsApp</a>.';
-            formMessage.style.display = 'block';
-          }
-        })
+        .catch(() => offerOtherWays('Sorry, your message could not be sent. Your text is still here:'))
         .finally(() => {
+          clearTimeout(slow);
+          clearTimeout(tooLong);
+          submitBtn.disabled = false;
           submitBtn.classList.remove('loading');
           submitBtn.querySelector('.btn-text').textContent = sendLabel;
         });

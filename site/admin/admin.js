@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  if (window.top !== window.self) { document.documentElement.hidden = true; return; } // never inside another page (hidden-click tricks)
   var $ = function (s) { return document.querySelector(s); };
   var state = { draft: {}, saved: '{}', tab: 'content', part: 'home', focus: null, open: {}, parts: {}, profile: {}, cats: [], cat: '', proj: null, undo: [], secSel: null, sections: [], origProjects: [], frameReady: false, framePath: '', openSec: null, openPage: null };
 
@@ -86,20 +87,28 @@
     $('#login-note').textContent = 'আপনার অ্যাডমিন পাসওয়ার্ড দিন।';
     $('#gh-link').href = GH.keyUrl; $('#gh-repo').textContent = GH.repo;
     $('#gh-key').required = first;
-    $('#pw').placeholder = first ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)' : 'পাসওয়ার্ড';
-    $('#pw').minLength = first ? 8 : 0; $('#pw').autocomplete = first ? 'new-password' : 'current-password';
+    $('#pw').placeholder = first ? 'নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)' : 'পাসওয়ার্ড';
+    $('#pw').minLength = first ? 12 : 0; $('#pw').autocomplete = first ? 'new-password' : 'current-password';
     if (!first) $('#pw').focus();
   }
   function githubLogin() {
     var b = $('#login-form .primary'); b.disabled = true;
     (GH.hasKey() ? api('/login', { method: 'POST', body: { password: $('#pw').value } }) : GH.connect($('#gh-key').value.trim(), $('#pw').value)).then(function () {
-      $('#pw').value = ''; $('#gh-key').value = ''; return start();
+      $('#pw').value = ''; $('#gh-key').value = ''; if (!state.locked) return start(); state.locked = false; $('#login').hidden = true; $('#app').hidden = false;
     }).catch(function (e) { showLogin(); $('#login-err').textContent = e.message; }).then(function () { b.disabled = false; });
   }
   $('#gh-reset').addEventListener('click', function () {
     if (!confirm('এই ব্রাউজারে রাখা পুরনো key মুছে নতুন করে সেটআপ করবেন?')) return;
     GH.forget(); $('#login-err').textContent = ''; githubForm();
   });
+
+  // Left alone for 30 minutes: lock. The key leaves the memory; the unsaved work stays and is back after the password.
+  var used = Date.now();
+  ['pointerdown', 'keydown', 'scroll'].forEach(function (t) { document.addEventListener(t, function () { used = Date.now(); }, true); });
+  if (GH) setInterval(function () {
+    if ($('#app').hidden || Date.now() - used < (window.CMS_IDLE_MS || 30 * 60000)) return;
+    GH.api('/logout', { method: 'POST' }); state.locked = true; showLogin(); githubForm(); $('#login-note').textContent = '৩০ মিনিট ব্যবহার না হওয়ায় লক হয়েছে। পাসওয়ার্ড দিলে আগের জায়গায় ফিরবেন।';
+  }, window.CMS_IDLE_MS ? 200 : 15000);
 
   function boot() {
     if (GH) return githubForm();
@@ -245,11 +254,21 @@
       img.src = u;
     });
   }
+  // An SVG is a small web page: scripts and outside links in it are taken out before it goes on the site.
+  function cleanSvg(text) {
+    var doc = new DOMParser().parseFromString(text, 'image/svg+xml'), root = doc.documentElement;
+    if (root.nodeName !== 'svg' || doc.querySelector('parsererror')) throw new Error('এটা ঠিক SVG নয়');
+    root.querySelectorAll('*').forEach(function (e) { if (/^(script|foreignobject|iframe|object|embed|handler|set|animate\w*|a)$/i.test(e.localName)) e.remove(); });
+    [root].concat(Array.prototype.slice.call(root.querySelectorAll('*'))).forEach(function (e) {
+      Array.prototype.slice.call(e.attributes).forEach(function (a) { if (/^on/i.test(a.localName) || (a.localName === 'href' && !/^(#|data:image\/(png|jpe?g|webp|gif);)/i.test(a.value.trim()))) e.removeAttributeNode(a); });
+    });
+    return new XMLSerializer().serializeToString(root);
+  }
   function upload(f) {
     return new Promise(function (resolve, reject) {
       var type = f.type;
       function send(blob, name, t) { sendFile(blob, name, t).then(resolve, reject); }
-      if (type === 'image/svg+xml' || type === 'image/gif') { if (f.size > 3.5e6) return reject(new Error('ছবি ৩.৫ MB-এর কম হতে হবে')); return send(f, f.name, type); }
+      if (type === 'image/svg+xml' || type === 'image/gif') { if (f.size > 3.5e6) return reject(new Error('ছবি ৩.৫ MB-এর কম হতে হবে')); if (type === 'image/gif') return send(f, f.name, type); return f.text().then(cleanSvg).then(function (s) { send(new Blob([s], { type: type }), f.name, type); }).catch(reject); }
       var img = new Image(), u = URL.createObjectURL(f);
       img.onload = function () {
         var max = 1800, s = Math.min(1, max / Math.max(img.width, img.height));

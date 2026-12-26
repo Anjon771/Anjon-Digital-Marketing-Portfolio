@@ -11,7 +11,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // Links that start with "/" point at the site's own folder.
 const rebase = (html) => html.replace(/\b(href|src|content)="\/(?!\/)/g, `$1="${base}`);
-for (const f of ['index.html', 'page.html', 'admin/index.html']) write(f, rebase(read(f)));
+for (const f of ['index.html', 'page.html', '404.html', 'admin/index.html']) write(f, rebase(read(f)));
 
 // content.json is what the admin saves. Until the first save there is none, so publish an empty one.
 if (!fs.existsSync(path.join(site, 'content.json'))) write('content.json', '{}');

@@ -30,7 +30,7 @@
     return IS_PAGE && /^assets\//.test(u) ? BASE + u : u;
   }
   function safeUrl(u) {
-    u = String(u || '').trim();
+    u = String(u || '').trim().replace(/["\\\n<>]/g, encodeURIComponent);
     if (EDIT && /^blob:/.test(u)) return u; // image picked in the admin, not saved yet
     return /^(https?:|mailto:|tel:|\/|#|\.\/|assets\/|\?)/i.test(u) || /^[\w-]+(\/|$)/.test(u) ? inBase(u) : '';
   }
@@ -564,6 +564,7 @@
   // The CV's download button gives the ready-made PDF. Once the CV is changed here, that file is out of date:
   // then it gives the PDF uploaded in the admin, or opens "Save as PDF" for the page itself.
   function cvButton() {
+    var pr0 = document.querySelector('.dlb'); if (pr0) pr0.onclick = function () { window.print(); };
     var a = document.querySelector('.dla'), pr = content.profile || {}; if (!a) return;
     if (pr.cv && safeUrl(pr.cv)) { a.href = safeUrl(pr.cv); return; }
     var mine = Object.keys(content.edits || {}).concat(Object.keys(content.lists || {})).some(function (k) { return /(^|\|)cv/.test(k); }) || Object.keys(NETS).some(function (n) { return pr[n]; });

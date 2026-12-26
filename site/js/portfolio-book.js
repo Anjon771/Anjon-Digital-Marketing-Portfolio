@@ -42,7 +42,7 @@
       if (!by[key]) { // look and order can be set in the admin (content.cats)
         var at = 99, own = {}; (opts.cats || []).forEach(function (x, i) { if (slug(x.name) === key) { at = i; own = x; } });
         var l = LOOK[own.from || key] || OTHER, hue = /^#[0-9a-f]{6}$/i.test(own.color || '') && own.color !== l[0] ? own.color : '';
-        by[key] = { key: key, at: at, from: own.from || key, name: text(card, '.project-category') || key, color: hue || l[0], tint: hue ? 'color-mix(in srgb,' + hue + ' 50%,#fff)' : l[1], icon: own.icon || l[2], items: [] }; list.push(by[key]);
+        by[key] = { key: key, at: at, from: own.from || key, name: text(card, '.project-category') || key, color: hue || l[0], tint: hue ? 'color-mix(in srgb,' + hue + ' 50%,#fff)' : l[1], icon: /^[\w./:%-]+$/.test(own.icon || '') ? own.icon : l[2], items: [] }; list.push(by[key]);
       }
       var small = img.getAttribute('src'), full = img.getAttribute('data-full') || small, href = a && a.getAttribute('href') || '';
       var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '', i: +(card.getAttribute('data-i') || -1) };

@@ -56,6 +56,9 @@ Open http://127.0.0.1:8888/admin . Local data is kept in the `.data` folder.
 * The password is checked on the server; the login is rate-limited (5 wrong tries = 15 minute lock) and the session cookie is HttpOnly, SameSite=Strict, valid 12 hours.
 * All save/upload requests need the login cookie. Nobody else can change the site.
 * "Custom HTML" blocks and "Custom CSS" run on your site, so only paste code you trust.
+* On GitHub Pages the admin locks itself after 30 minutes without use, removes scripts from uploaded SVG files, and refuses to open inside another page.
+* Every page carries a Content-Security-Policy: only this site's own scripts run. A new outside service (chat, analytics) must be added to that line in the page's head first.
+* If the GitHub key may have leaked: GitHub → Settings → Developer settings → Fine-grained tokens → delete it, then set up the admin again with a new key.
 * Change the password any time by editing `ADMIN_PASSWORD` in Netlify and redeploying (this logs everyone out).
 
 ## Good to know

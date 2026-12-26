@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- Only this site's own scripts may run, and data may go only to the services named here -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://formsubmit.co; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Anjon — AI digital marketing, website and e-commerce development, SEO &amp; GEO, SaaS apps and business automation for growing brands worldwide.">
   <meta name="keywords" content="AI digital marketing, AI ads, AI video editing, Meta ads, social media management, website SEO, GEO, generative engine optimization, WordPress, WooCommerce, Shopify, Wix, e-commerce website, SaaS development, AI automation, booking system">
@@ -11,14 +14,15 @@
   <meta property="og:title" content="Anjon — AI Digital Marketer & Web Developer">
   <meta property="og:description" content="AI-powered marketing, websites and e-commerce stores, SEO &amp; GEO, SaaS apps and business automation for growing brands.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://anjondev.com">
-  <meta property="og:image" content="assets/images/hero-photo.jpg">
+  <meta property="og:url" content="https://anjon771.github.io/Anjon-Digital-Marketing-Portfolio/">
+  <link rel="canonical" href="https://anjon771.github.io/Anjon-Digital-Marketing-Portfolio/">
+  <meta property="og:image" content="https://anjon771.github.io/Anjon-Digital-Marketing-Portfolio/assets/images/hero-photo.jpg">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Anjon — AI Digital Marketer & Web Developer">
   <meta name="twitter:description" content="AI-powered marketing, websites, e-commerce, SEO &amp; GEO and automation for growing brands.">
-  <meta name="twitter:image" content="assets/images/hero-photo.jpg">
+  <meta name="twitter:image" content="https://anjon771.github.io/Anjon-Digital-Marketing-Portfolio/assets/images/hero-photo.jpg">
 
   <title>Anjon — AI Digital Marketing, Web Development, SEO &amp; GEO | Portfolio</title>
 
@@ -28,10 +32,10 @@
   <!-- Stylesheets -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" data-late>
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
-  <link rel="stylesheet" href="css/index.css?v=20261226zr">
-  <link rel="stylesheet" href="css/cms.css?v=20261226zr">
+  <link rel="stylesheet" href="css/index.css?v=20261226zs">
+  <link rel="stylesheet" href="css/cms.css?v=20261226zs">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -40,13 +44,13 @@
     "@type": "Person",
     "name": "Anjon",
     "jobTitle": "AI Digital Marketer & Web Developer",
-    "url": "https://anjondev.com",
+    "url": "https://anjon771.github.io/Anjon-Digital-Marketing-Portfolio/",
     "sameAs": [
       "https://www.facebook.com/profile.php?id=61569557638583",
       "https://www.instagram.com/anjonfreelancer771/",
       "https://www.linkedin.com/feed/?trk=guest_homepage-basic_google-one-tap-submit",
       "https://x.com/Anjon771",
-      "https://github.com/anjonbarua771-sketch",
+      "https://github.com/Anjon771",
       "https://t.me/Anjon771"
     ],
     "knowsAbout": ["AI Marketing", "AI Content Creation", "AI Video Editing", "Meta Ads", "Social Media Management", "SEO", "Generative Engine Optimization", "Video SEO", "UI/UX Design", "WordPress", "WooCommerce", "Shopify", "Wix", "E-commerce Development", "SaaS Development", "Database Design", "AI Automation", "Booking Systems"]
@@ -757,8 +761,7 @@
         </div>
         <div class="project-card reveal reveal-delay-3" data-category="e-commerce">
           <div class="project-image-wrapper"><span class="project-number">06</span><span class="project-category">E-commerce</span><img src="assets/images/projects/work/ttm-e-commerce-main-new.webp" data-full="assets/images/projects/full/ttm-e-commerce-main-new.jpg" alt="TTM E-commerce" class="project-image" loading="lazy" width="400" height="250"></div>
-          <div class="project-info"><h3 class="project-title">TTM E-commerce</h3><p class="project-description">Responsive e-commerce website design, built with HTML, CSS and JavaScript.</p>
-            <a href="https://anjon771.github.io/ttm-e-commerce-main-new/" class="project-link" target="_blank" rel="noopener">View Live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+          <div class="project-info"><h3 class="project-title">TTM E-commerce</h3><p class="project-description">Responsive e-commerce website design, built with HTML, CSS and JavaScript.</p></div>
         </div>
         <div class="project-card reveal reveal-delay-1" data-category="ugc-ads">
           <div class="project-image-wrapper"><span class="project-number">07</span><span class="project-category">UGC Ads</span><img src="assets/ugc/acefast-tall.webp" data-full="assets/ugc/acefast.mp4" alt="TWS Earbuds Ad" class="project-image" loading="lazy" width="400" height="250"></div>
@@ -824,8 +827,7 @@
         </div>
         <div class="project-card reveal reveal-delay-1 more-hidden" data-category="health-business">
           <div class="project-image-wrapper"><span class="project-number">22</span><span class="project-category">Health &amp; Business</span><img src="assets/images/projects/work/university-website-main-new.webp" data-full="assets/images/projects/full/university-website-main-new.jpg" alt="University" class="project-image" loading="lazy" width="400" height="250"></div>
-          <div class="project-info"><h3 class="project-title">University</h3><p class="project-description">Responsive health &amp; business website design, built with HTML, CSS and JavaScript.</p>
-            <a href="https://anjon771.github.io/University-website-main-new/" class="project-link" target="_blank" rel="noopener">View Live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+          <div class="project-info"><h3 class="project-title">University</h3><p class="project-description">Responsive health &amp; business website design, built with HTML, CSS and JavaScript.</p></div>
         </div>
         <div class="project-card reveal reveal-delay-2 more-hidden" data-category="health-business">
           <div class="project-image-wrapper"><span class="project-number">23</span><span class="project-category">Health &amp; Business</span><img src="assets/images/projects/work/eduford-university-website.webp" data-full="assets/images/projects/full/eduford-university-website.jpg" alt="Eduford University" class="project-image" loading="lazy" width="400" height="250"></div>
@@ -904,8 +906,7 @@
         </div>
         <div class="project-card reveal reveal-delay-2 more-hidden" data-category="e-commerce">
           <div class="project-image-wrapper"><span class="project-number">38</span><span class="project-category">E-commerce</span><img src="assets/images/projects/work/zoro-dresses-e-comarce.webp" data-full="assets/images/projects/full/zoro-dresses-e-comarce.jpg" alt="Zoro Dresses Store" class="project-image" loading="lazy" width="400" height="250"></div>
-          <div class="project-info"><h3 class="project-title">Zoro Dresses Store</h3><p class="project-description">Responsive e-commerce website design, built with HTML, CSS and JavaScript.</p>
-            <a href="https://anjon771.github.io/ZORO-DRESSES-E-Comarce/" class="project-link" target="_blank" rel="noopener">View Live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+          <div class="project-info"><h3 class="project-title">Zoro Dresses Store</h3><p class="project-description">Responsive e-commerce website design, built with HTML, CSS and JavaScript.</p></div>
         </div>
         <div class="project-card reveal reveal-delay-3 more-hidden" data-category="landing-pages">
           <div class="project-image-wrapper"><span class="project-number">39</span><span class="project-category">Landing Pages</span><img src="assets/images/projects/work/lamborghini-website-q57y.webp" data-full="assets/images/projects/full/lamborghini-website-q57y.jpg" alt="Lamborghini" class="project-image" loading="lazy" width="400" height="250"></div>
@@ -949,8 +950,7 @@
         </div>
         <div class="project-card reveal reveal-delay-2 more-hidden" data-category="landing-pages">
           <div class="project-image-wrapper"><span class="project-number">47</span><span class="project-category">Landing Pages</span><img src="assets/images/projects/work/house-of-halloween-site.webp" data-full="assets/images/projects/full/house-of-halloween-site.jpg" alt="House Of Halloween" class="project-image" loading="lazy" width="400" height="250"></div>
-          <div class="project-info"><h3 class="project-title">House Of Halloween</h3><p class="project-description">Responsive landing page design, built with HTML, CSS and JavaScript.</p>
-            <a href="https://anjon771.github.io/House-of-Halloween-Site/" class="project-link" target="_blank" rel="noopener">View Live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+          <div class="project-info"><h3 class="project-title">House Of Halloween</h3><p class="project-description">Responsive landing page design, built with HTML, CSS and JavaScript.</p></div>
         </div>
         <div class="project-card reveal reveal-delay-3 more-hidden" data-category="landing-pages">
           <div class="project-image-wrapper"><span class="project-number">48</span><span class="project-category">Landing Pages</span><img src="assets/images/projects/work/1.webp" data-full="assets/images/projects/full/1.jpg" alt="Halloween Landing Page" class="project-image" loading="lazy" width="400" height="250"></div>
@@ -1114,8 +1114,7 @@
         </div>
         <div class="project-card reveal reveal-delay-2 more-hidden" data-category="restaurant-food">
           <div class="project-image-wrapper"><span class="project-number">80</span><span class="project-category">Restaurant &amp; Food</span><img src="assets/images/projects/work/rainyroof-restaurant-website.webp" data-full="assets/images/projects/full/rainyroof-restaurant-website.jpg" alt="Rainyroof Restaurant" class="project-image" loading="lazy" width="400" height="250"></div>
-          <div class="project-info"><h3 class="project-title">Rainyroof Restaurant</h3><p class="project-description">Responsive restaurant &amp; food website design, built with HTML, CSS and JavaScript.</p>
-            <a href="https://anjon771.github.io/RainyRoof-Restaurant-Website/" class="project-link" target="_blank" rel="noopener">View Live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+          <div class="project-info"><h3 class="project-title">Rainyroof Restaurant</h3><p class="project-description">Responsive restaurant &amp; food website design, built with HTML, CSS and JavaScript.</p></div>
         </div>
         <div class="project-card reveal reveal-delay-3 more-hidden" data-category="restaurant-food">
           <div class="project-image-wrapper"><span class="project-number">81</span><span class="project-category">Restaurant &amp; Food</span><img src="assets/images/projects/work/omnifood-restaurant-website.webp" data-full="assets/images/projects/full/omnifood-restaurant-website.jpg" alt="Omnifood Restaurant" class="project-image" loading="lazy" width="400" height="250"></div>
@@ -1124,8 +1123,7 @@
         </div>
         <div class="project-card reveal reveal-delay-1 more-hidden" data-category="real-estate">
           <div class="project-image-wrapper"><span class="project-number">82</span><span class="project-category">Real Estate</span><img src="assets/images/projects/work/aura-residences.webp" data-full="assets/images/projects/full/aura-residences.jpg" alt="Aura Residences" class="project-image" loading="lazy" width="400" height="250"></div>
-          <div class="project-info"><h3 class="project-title">Aura Residences</h3><p class="project-description">Responsive real estate website design, built with HTML, CSS and JavaScript.</p>
-            <a href="https://anjon771.github.io/Aura-Residences/" class="project-link" target="_blank" rel="noopener">View Live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+          <div class="project-info"><h3 class="project-title">Aura Residences</h3><p class="project-description">Responsive real estate website design, built with HTML, CSS and JavaScript.</p></div>
         </div>
         <div class="project-card reveal reveal-delay-2 more-hidden" data-category="real-estate">
           <div class="project-image-wrapper"><span class="project-number">83</span><span class="project-category">Real Estate</span><img src="assets/images/projects/work/real-estate-website.webp" data-full="assets/images/projects/full/real-estate-website.jpg" alt="Real Estate" class="project-image" loading="lazy" width="400" height="250"></div>
@@ -1617,7 +1615,7 @@
               <a href="https://www.instagram.com/anjonfreelancer771/" class="ct-social" aria-label="Visit Instagram profile" target="_blank" rel="noopener noreferrer"><img src="assets/icons/instagram.svg" alt="" width="22" height="22" loading="lazy"></a>
               <a href="https://www.linkedin.com/feed/?trk=guest_homepage-basic_google-one-tap-submit" class="ct-social" aria-label="Visit LinkedIn profile" target="_blank" rel="noopener noreferrer"><img src="assets/icons/linkedin.svg" alt="" width="22" height="22" loading="lazy"></a>
               <a href="https://x.com/Anjon771" class="ct-social" aria-label="Visit X (Twitter) profile" target="_blank" rel="noopener noreferrer"><img src="assets/icons/x.svg" alt="" width="22" height="22" loading="lazy"></a>
-              <a href="https://github.com/anjonbarua771-sketch" class="ct-social" aria-label="Visit GitHub profile" target="_blank" rel="noopener noreferrer"><img src="assets/icons/github.svg" alt="" width="22" height="22" loading="lazy"></a>
+              <a href="https://github.com/Anjon771" class="ct-social" aria-label="Visit GitHub profile" target="_blank" rel="noopener noreferrer"><img src="assets/icons/github.svg" alt="" width="22" height="22" loading="lazy"></a>
             </div>
           </div>
         </div>
@@ -1672,19 +1670,19 @@
             <div class="ct-row">
               <div class="ct-field">
                 <label for="contact-name" class="form-label">Your name</label>
-                <input type="text" id="contact-name" name="name" class="form-input" placeholder="John Doe" autocomplete="name" required>
+                <input type="text" id="contact-name" maxlength="100" name="name" class="form-input" placeholder="John Doe" autocomplete="name" required>
                 <div class="form-error" id="name-error">Please enter your name</div>
               </div>
               <div class="ct-field">
                 <label for="contact-email" class="form-label">Your email</label>
-                <input type="email" id="contact-email" name="email" class="form-input" placeholder="john@example.com" autocomplete="email" required>
+                <input type="email" id="contact-email" maxlength="160" name="email" class="form-input" placeholder="john@example.com" autocomplete="email" required>
                 <div class="form-error" id="email-error">Please enter a valid email address</div>
               </div>
             </div>
 
             <div class="ct-field">
               <label for="contact-message" class="form-label">About your project</label>
-              <textarea id="contact-message" name="message" class="form-textarea" placeholder="What are you building, and what result do you want?" rows="4" required></textarea>
+              <textarea id="contact-message" maxlength="4000" name="message" class="form-textarea" placeholder="What are you building, and what result do you want?" rows="4" required></textarea>
               <div class="form-error" id="message-error">Please enter a message (min. 10 characters)</div>
             </div>
 
@@ -1733,7 +1731,7 @@
           <a href="https://x.com/Anjon771" class="social-icon twitter" aria-label="Visit X (Twitter) profile" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
-          <a href="https://github.com/anjonbarua771-sketch" class="social-icon github" aria-label="Visit GitHub profile" target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/Anjon771" class="social-icon github" aria-label="Visit GitHub profile" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           </a>
           <a href="https://t.me/Anjon771" class="social-icon telegram" aria-label="Chat on Telegram" target="_blank" rel="noopener noreferrer">
@@ -1760,10 +1758,10 @@
   </footer>
 
   <!-- JavaScript -->
-  <script src="js/theme.js?v=20261226zr" defer></script>
-  <script src="js/vendor/lenis.min.js?v=20261226zr" defer></script>
-  <script src="js/main.js?v=20261226zr" defer></script>
-  <script src="js/portfolio-book.js?v=20261226zr" defer></script>
-  <script src="js/cms.js?v=20261226zr" defer></script>
+  <script src="js/theme.js?v=20261226zs" defer></script>
+  <script src="js/vendor/lenis.min.js?v=20261226zs" defer></script>
+  <script src="js/main.js?v=20261226zs" defer></script>
+  <script src="js/portfolio-book.js?v=20261226zs" defer></script>
+  <script src="js/cms.js?v=20261226zs" defer></script>
 </body>
 </html>
