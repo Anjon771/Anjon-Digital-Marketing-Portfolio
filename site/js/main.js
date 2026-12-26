@@ -643,3 +643,35 @@ document.addEventListener('DOMContentLoaded', () => {
     yearSpan.innerHTML = yearSpan.innerHTML.replace('2026', currentYear);
   }
 });
+
+/* Resume: draw the lines between the photo and the cards, again whenever the block changes size */
+(function () {
+  const box = document.querySelector('.rn');
+  if (!box) return;
+  const svg = box.querySelector('.rn-lines');
+  const photo = box.querySelector('.rn-me img');
+  const nodes = [...box.querySelectorAll('.rn-node')];
+  function draw() {
+    const b = box.getBoundingClientRect();
+    if (!b.width || getComputedStyle(svg).display === 'none') return;
+    const p = photo.getBoundingClientRect();
+    const midY = p.top - b.top + p.height / 2;
+    svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
+    svg.innerHTML = nodes.map((node, i) => {
+      const n = node.getBoundingClientRect();
+      const y = n.top - b.top + n.height / 2;
+      const before = !!node.closest('.rn-facts');
+      const x1 = (before ? n.right : p.right) - b.left;
+      const x2 = (before ? p.left : n.left) - b.left;
+      const y1 = before ? y : midY;
+      const y2 = before ? midY : y;
+      const half = (x1 + x2) / 2;
+      const d = `M${x1} ${y1}C${half} ${y1} ${half} ${y2} ${x2} ${y2}`;
+      const color = getComputedStyle(node).getPropertyValue('--c');
+      return `<path class="rn-base" d="${d}"/><path class="rn-pulse" d="${d}" pathLength="100" style="stroke:${color};animation-delay:${-i * 0.55}s"/>`;
+    }).join('');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(draw).observe(box);
+  else window.addEventListener('resize', draw);
+  draw();
+})();
