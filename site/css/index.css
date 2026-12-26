@@ -2311,16 +2311,30 @@ html.lenis { scroll-behavior: auto; }
   .sv-inner { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
   .sv-scene { order: -1; height: 330px; width: 100%; max-width: 460px; }
 }
+/* phones: the dial lies flat on top, a tap or a swipe turns it, and the details fit on the same screen */
 @media (max-width: 767px) {
-  .sv { --step: 17deg; --mid: 200px; padding: 420px 0 0; min-height: 0; }
-  .sv-scene { height: 310px; max-width: none; }
+  .sv { --r: 300px; --step: 13.5deg; --mid: 344px; padding: 122px 0 0; min-height: 0; touch-action: pan-y; }
+  .sv::before { left: calc(50% - var(--r)); background: none; clip-path: inset(-2px 0 calc(100% - 84px) 0); }
+  .sv::after { left: calc(50% - 38px); top: calc(var(--mid) - var(--r) - 38px); width: 76px; height: 76px; border-radius: 50%; }
+  .sv-tab { left: calc(50% - 26px); width: 52px; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)); }
+  .sv-icon img { width: 26px; height: 26px; }
+  .is-open > .sv-tab .sv-icon { transform: scale(1.2); }
+  .sv-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sv-inner { gap: 16px; }
+  .sv-copy { display: contents; }
+  .sv-title { order: 1; margin: 0; font-size: 1.4rem; text-align: center; }
+  .sv-scene { order: 2; zoom: .8; height: 300px; max-width: none; }
+  .sv-desc { order: 3; margin: 0; }
+  .sv-copy .btn { order: 4; justify-content: center; min-height: 46px; }
+  .sv-list { order: 5; gap: 6px; }
+  .sv-list li { font-size: .78rem; padding: .4rem .65rem; }
 }
 /* in the admin preview every service is open, so all the text can be edited */
 .cms-editing .sv { display: grid; gap: 12px; padding: 0; overflow: visible; }
 .cms-editing .sv::before, .cms-editing .sv::after { display: none; }
 .cms-editing .sv-panel { border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; }
 .cms-editing .sv-tab { position: static; width: 100%; transform: none; opacity: 1; visibility: visible; color: var(--text-primary); margin-bottom: 16px; }
-.cms-editing .sv-name { opacity: 1; }
+.cms-editing .sv-name { position: static; width: auto; height: auto; clip-path: none; opacity: 1; }
 .cms-editing .sv-body { display: block; }
 
 /* the scene beside each service */
@@ -2396,15 +2410,18 @@ html.lenis { scroll-behavior: auto; }
 .sc-node img { width: 26px; height: 26px; object-fit: contain; } .sc-node small { color: #374151; font-size: .66rem; }
 .n0 { left: 16.6%; top: 50%; } .n1 { left: 50%; top: 50%; } .n2 { left: 83.4%; top: 18%; } .n3 { left: 83.4%; top: 50%; } .n4 { left: 83.4%; top: 82%; }
 
-@media (min-width: 640px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199px) {
   .sc-post { left: 23%; right: 23%; }
 }
-@media (max-width: 639px) {
-  .sc-post { left: 18%; right: 18%; }
-  .sc-app { height: 160px; }
+@media (max-width: 767px) {
+  /* fixed sizes around the middle, so the scene holds together at any phone width */
+  .sc-win { left: 50%; right: auto; width: 270px; margin-left: -135px; top: 7%; }
+  .sc-post { width: 190px; margin-left: -95px; }
+  .sc-canvas { margin-left: -170px; }
+  .sc-phone { left: 50%; right: auto; width: 98px; margin-left: 62px; }
+  .sc-cart { left: 50%; right: auto; margin-left: 20px; }
+  .sc-app { height: 150px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .is-open .sc-type { animation: sc-type 2.2s steps(32) both; }
   .is-open .sc-reel, .is-open .sc-win { animation: sc-up .7s .3s cubic-bezier(.22, .8, .24, 1) both; }
   .is-open .sc-phone, .is-open .sc-cart, .is-open .sc-answer { animation: sc-up .6s .9s cubic-bezier(.22, .8, .24, 1) both; }
   .is-open .sc-hit.is-you { animation: sc-rank 1s 1s cubic-bezier(.22, .8, .24, 1) both; }

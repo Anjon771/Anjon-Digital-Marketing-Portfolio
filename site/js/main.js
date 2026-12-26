@@ -345,22 +345,35 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================== */
   const dial = document.querySelector('.sv');
   const services = dial ? Array.from(dial.querySelectorAll('.sv-panel')) : [];
-  services.forEach((panel, n) => {
-    panel.querySelector('.sv-tab').addEventListener('click', () => {
-      if (document.body.classList.contains('cms-editing')) return;
-      dial.setAttribute('data-open', n + 1);
-      services.forEach((p, i) => {
-        const tab = p.querySelector('.sv-tab');
-        const from = Number(p.style.getPropertyValue('--d'));
-        const to = ((i - n + 10) % 7) - 3; // stops away from the pointer, -3 to 3
-        p.classList.toggle('is-jump', Math.abs(to - from) > 3); // goes round the hidden side
-        p.classList.toggle('is-open', p === panel);
-        p.style.setProperty('--d', to);
-        tab.classList.toggle('is-far', Math.abs(to) > 2);
-        tab.setAttribute('aria-expanded', String(p === panel));
-      });
+  const turnDial = n => {
+    dial.setAttribute('data-open', n + 1);
+    services.forEach((p, i) => {
+      const tab = p.querySelector('.sv-tab');
+      const from = Number(p.style.getPropertyValue('--d'));
+      const to = ((i - n + 10) % 7) - 3; // stops away from the pointer, -3 to 3
+      p.classList.toggle('is-jump', Math.abs(to - from) > 3); // goes round the hidden side
+      p.classList.toggle('is-open', i === n);
+      p.style.setProperty('--d', to);
+      tab.classList.toggle('is-far', Math.abs(to) > 2);
+      tab.setAttribute('aria-expanded', String(i === n));
     });
+  };
+  const editing = () => document.body.classList.contains('cms-editing');
+  services.forEach((panel, n) => {
+    panel.querySelector('.sv-tab').addEventListener('click', () => { if (!editing()) turnDial(n); });
   });
+  if (dial) {
+    // phones: swipe sideways anywhere on the section to turn the dial
+    let start = null;
+    dial.addEventListener('touchstart', e => { start = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    dial.addEventListener('touchend', e => {
+      if (!start || editing() || !window.matchMedia('(max-width: 767px)').matches) return;
+      const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      turnDial((Number(dial.getAttribute('data-open')) - 1 + (dx < 0 ? 1 : 6)) % 7);
+    }, { passive: true });
+  }
 
   /* ==========================================================
      9. TESTIMONIAL CAROUSEL — auto-rotate + dots
