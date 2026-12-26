@@ -341,6 +341,30 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================
+     SERVICES — open one panel, fold the others
+     ========================================================== */
+  document.querySelectorAll('.sv-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (document.body.classList.contains('cms-editing')) return;
+      const panel = tab.closest('.sv-panel');
+      const stacked = window.matchMedia('(max-width: 1199px)').matches;
+      const open = !(stacked && panel.classList.contains('is-open'));
+      panel.parentNode.querySelectorAll('.sv-panel').forEach(p => {
+        const on = p === panel && open;
+        p.classList.toggle('is-open', on);
+        p.querySelector('.sv-tab').setAttribute('aria-expanded', String(on));
+      });
+      // on phones the panel above folds up, so bring the tapped one back into view
+      if (stacked && open) setTimeout(() => {
+        const top = panel.getBoundingClientRect().top;
+        const header = document.getElementById('header');
+        const min = (header ? header.offsetHeight : 0) + 12;
+        if (top < min) window.scrollBy({ top: top - min, behavior: 'smooth' });
+      }, 470);
+    });
+  });
+
+  /* ==========================================================
      9. TESTIMONIAL CAROUSEL — auto-rotate + dots
      ========================================================== */
   const track = document.getElementById('testimonial-track');
