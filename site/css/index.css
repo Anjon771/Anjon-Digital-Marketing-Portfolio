@@ -751,7 +751,7 @@ section {
   text-transform: uppercase;
   letter-spacing: .14em;
   color: var(--text-tertiary);
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.2rem;
 }
 .tech-strip-label::before {
   content: "";
@@ -761,46 +761,35 @@ section {
   background: var(--accent-gradient);
 }
 
+/* boxless: full-colour logos sitting straight on the background */
 .tech-icons {
   display: flex;
-  gap: .7rem;
+  align-items: center;
+  gap: clamp(.85rem, 1.8vw, 1.4rem);
   flex-wrap: wrap;
 }
 
 .tech-icon {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  border-radius: 15px;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--brand, var(--accent)) 14%, var(--bg-secondary)), var(--bg-secondary));
-  border: 1px solid color-mix(in srgb, var(--brand, var(--accent)) 26%, var(--border-color));
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: auto;
+  height: auto;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  display: inline-flex;
   color: var(--brand, var(--accent));
-  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base), background var(--transition-base);
-  overflow: hidden;
-}
-.tech-icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--brand, var(--accent)) 22%, transparent), transparent 68%);
-  opacity: 0;
-  transition: opacity var(--transition-base);
+  transition: transform var(--transition-base), filter var(--transition-base);
 }
 .tech-icon svg {
-  position: relative;
-  z-index: 1;
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
+  display: block;
 }
 .tech-icon:hover {
-  transform: translateY(-4px) scale(1.04);
-  border-color: color-mix(in srgb, var(--brand, var(--accent)) 60%, transparent);
-  box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--brand, var(--accent)) 55%, transparent);
+  transform: translateY(-4px) scale(1.12);
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--brand, var(--accent)) 55%, transparent));
 }
-.tech-icon:hover::after { opacity: 1; }
 
 /* ============================================================
    9. ABOUT SECTION
