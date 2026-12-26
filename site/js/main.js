@@ -376,84 +376,66 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================
-     9. TESTIMONIAL CAROUSEL — auto-rotate + dots
+     9. TESTIMONIALS — three stacked cards that take turns in the middle
      ========================================================== */
-  const track = document.getElementById('testimonial-track');
-  const dots = document.querySelectorAll('.carousel-dot');
-  const carousel = document.getElementById('testimonial-carousel');
-  let currentSlide = 0;
-  let autoplayInterval;
-  const totalSlides = dots.length;
+  const reviews = document.querySelector('.tm');
+  if (reviews) {
+    const list = reviews.querySelector('.tm-list');
+    const items = [...list.children];
+    const place = (li) => Number(li.getAttribute('data-p'));
 
-  function goToSlide(index) {
-    currentSlide = index;
-    if (track) {
-      track.style.transform = `translateX(-${currentSlide * 100}%)`;
-    }
+    // Replay the arrow and restart the timer bar
+    const restart = () => {
+      reviews.classList.remove('go');
+      void reviews.offsetWidth;
+      reviews.classList.add('go');
+    };
 
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === currentSlide);
-    });
-  }
-
-  function nextSlide() {
-    goToSlide((currentSlide + 1) % totalSlides);
-  }
-
-  function startAutoplay() {
-    stopAutoplay();
-    autoplayInterval = setInterval(nextSlide, 5000);
-  }
-
-  function stopAutoplay() {
-    if (autoplayInterval) {
-      clearInterval(autoplayInterval);
-    }
-  }
-
-  // Dot click navigation
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      const slideIndex = parseInt(dot.getAttribute('data-slide'));
-      goToSlide(slideIndex);
-      startAutoplay(); // Reset autoplay timer
-    });
-  });
-
-  // Pause on hover
-  if (carousel) {
-    carousel.addEventListener('mouseenter', stopAutoplay);
-    carousel.addEventListener('mouseleave', startAutoplay);
-
-    // Touch/swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-
-    carousel.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      stopAutoplay();
-    }, { passive: true });
-
-    carousel.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-
-      if (Math.abs(diff) > 50) {
-        if (diff > 0) {
-          // Swipe left → next
-          goToSlide((currentSlide + 1) % totalSlides);
-        } else {
-          // Swipe right → prev
-          goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+    // step 1: all cards move up and the top one comes back at the bottom. step -1: the other way round
+    const turn = (step) => {
+      items.forEach(li => {
+        const from = place(li);
+        const to = (from - step + 3) % 3;
+        li.classList.remove('tm-hop', 'tm-hopup');
+        if (Math.abs(from - to) === 2) {
+          void li.offsetWidth;
+          li.classList.add(step > 0 ? 'tm-hop' : 'tm-hopup');
         }
-      }
+        li.setAttribute('data-p', to);
+      });
+      restart();
+    };
 
-      startAutoplay();
-    }, { passive: true });
+    items.forEach(li => {
+      li.querySelector('.tm-pick').addEventListener('click', () => {
+        if (place(li) !== 1) turn(place(li) === 2 ? 1 : -1);
+      });
+      li.addEventListener('animationend', (e) => {
+        if (e.animationName === 'tm-fill') turn(1);
+      });
+    });
+
+    // All cards get the height of the tallest, so longer reviews from the admin panel fit
+    const fit = () => {
+      list.style.setProperty('--ch', '0px');
+      const tallest = Math.max(...items.map(li => li.firstElementChild.offsetHeight));
+      list.style.setProperty('--ch', Math.ceil(tallest) + 'px');
+    };
+    fit();
+    let fitWidth = list.offsetWidth;
+    window.addEventListener('resize', () => {
+      if (list.offsetWidth !== fitWidth) { fitWidth = list.offsetWidth; fit(); }
+    });
+    if (document.fonts) document.fonts.ready.then(fit);
+    items.forEach(li => new MutationObserver(fit).observe(li.firstElementChild, { childList: true, characterData: true, subtree: true }));
+
+    // Start on first sight, rest while off screen
+    new IntersectionObserver((entries) => {
+      const seen = entries[0].isIntersecting;
+      reviews.classList.toggle('tm-rest', !seen);
+      if (seen && !reviews.classList.contains('go')) restart();
+    }, { threshold: 0.2 }).observe(reviews);
   }
-
-  // Start autoplay
-  startAutoplay();
 
   /* ==========================================================
      10. CONTACT FORM — validation + submission
