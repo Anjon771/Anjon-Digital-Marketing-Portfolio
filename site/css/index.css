@@ -743,45 +743,64 @@ section {
 }
 
 .tech-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
   font-size: var(--fs-caption);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: .14em;
   color: var(--text-tertiary);
-  margin-bottom: var(--space-md);
+  margin-bottom: 1.1rem;
+}
+.tech-strip-label::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-gradient);
 }
 
 .tech-icons {
   display: flex;
-  gap: var(--space-md);
+  gap: .7rem;
   flex-wrap: wrap;
 }
 
 .tech-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--brand, var(--accent)) 14%, var(--bg-secondary)), var(--bg-secondary));
+  border: 1px solid color-mix(in srgb, var(--brand, var(--accent)) 26%, var(--border-color));
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--transition-base);
-  font-size: 1.25rem;
-  font-weight: var(--fw-bold);
-  color: var(--text-secondary);
+  color: var(--brand, var(--accent));
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base), background var(--transition-base);
+  overflow: hidden;
 }
-
-.tech-icon:hover {
-  border-color: var(--accent-purple);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-glow);
+.tech-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--brand, var(--accent)) 22%, transparent), transparent 68%);
+  opacity: 0;
+  transition: opacity var(--transition-base);
 }
-
 .tech-icon svg {
-  width: 24px;
-  height: 24px;
+  position: relative;
+  z-index: 1;
+  width: 25px;
+  height: 25px;
 }
+.tech-icon:hover {
+  transform: translateY(-4px) scale(1.04);
+  border-color: color-mix(in srgb, var(--brand, var(--accent)) 60%, transparent);
+  box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--brand, var(--accent)) 55%, transparent);
+}
+.tech-icon:hover::after { opacity: 1; }
 
 /* ============================================================
    9. ABOUT SECTION
