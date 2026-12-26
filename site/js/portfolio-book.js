@@ -23,6 +23,7 @@
     'shopify': ['#3f7414', '#a5dc6a', 'shopify.svg'],
     'seo': ['#1c6b3c', '#7fdca0', 'google.svg']
   };
+  var FIRST = 'landing-pages'; // the magazine opens on this category
   var OTHER = ['#5b3fd6', '#a996ff', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 5"/>'];
 
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -47,7 +48,8 @@
       by[key].items.push(p);
     });
     var order = all('.filter-tab', sec).map(function (t) { return t.getAttribute('data-filter'); });
-    return list.sort(function (x, y) { return order.indexOf(x.key) - order.indexOf(y.key); });
+    function place(C) { return C.key === FIRST ? -1 : order.indexOf(C.key); }
+    return list.sort(function (x, y) { return place(x) - place(y); });
   }
 
   /* ---------- pages ---------- */
