@@ -69,3 +69,27 @@
 .project-image-wrapper:has(img[data-full$=".mp4"]){cursor:pointer}
 .project-image-wrapper:has(img[data-full$=".mp4"])::after{content:"";position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;pointer-events:none;background:rgba(10,14,26,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/28px no-repeat;border:2px solid rgba(255,255,255,.85)}
 .cms-lb-scroll video{max-width:100%;height:calc(100vh - 6rem);height:calc((100dvh - 6rem) / var(--z,1));align-self:center;border-radius:12px;background:#000}
+
+/* UGC Ads: a sliding row of portrait videos above the other projects; its filter tab opens it as a grid */
+.ugc-part{margin-bottom:var(--space-2xl)}
+.ugc-part.hidden,.projects-grid.hidden{display:none}
+.ugc-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.ugc-title{font-size:var(--fs-h3);margin:0}
+.ugc-arrows{display:flex;gap:.5rem}
+.ugc-arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,opacity .2s}
+.ugc-arrow svg{width:18px;height:18px}
+.ugc-arrow.is-prev svg{transform:rotate(180deg)}
+.ugc-arrow:hover{border-color:var(--accent-purple)}
+.ugc-arrow:disabled{opacity:.35;cursor:default;border-color:var(--border-color)}
+.ugc-row{--ugc-cols:5;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--ugc-cols) - 1) * 1rem) / var(--ugc-cols));gap:1rem;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:6px 0}
+.ugc-row::-webkit-scrollbar{display:none}
+.ugc-row .project-card{scroll-snap-align:start}
+.ugc-row .project-image-wrapper{aspect-ratio:9/16}
+.ugc-row .project-number,.ugc-row .project-category{display:none}
+.ugc-row .project-info{padding:.8rem 1rem 1rem}
+.ugc-row .project-title{font-size:1rem;margin-bottom:.2rem}
+.ugc-row .project-description{font-size:.8rem;margin:0}
+.ugc-part.is-open .ugc-row{grid-auto-flow:row;grid-template-columns:repeat(var(--ugc-cols),minmax(0,1fr));overflow:visible}
+.ugc-part.is-open .ugc-arrows{display:none}
+@media (max-width:1023px){.ugc-row{--ugc-cols:3}}
+@media (max-width:767px){.ugc-row{--ugc-cols:2.3;gap:.75rem}.ugc-part.is-open .ugc-row{--ugc-cols:2}}

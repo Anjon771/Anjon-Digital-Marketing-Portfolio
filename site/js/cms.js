@@ -179,10 +179,12 @@
     });
   }
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  function isUgc(cat) { return /^ugc(-|$)/.test(cat || ''); }
   function renderProjects(list) {
     var grid = document.querySelector('.projects-grid'), tabs = document.querySelector('.filter-tabs');
     if (!grid) return;
-    grid.innerHTML = '';
+    grid.innerHTML = ''; grid.classList.remove('hidden');
+    var oldPart = document.querySelector('.ugc-part'); if (oldPart) oldPart.remove();
     var cats = [];
     list.forEach(function (p, i) {
       var ck = slug(p.category);
@@ -209,7 +211,7 @@
       grid.parentNode.insertBefore(h('div', { class: 'text-center cms-more-wrap cms-nav-gen', style: 'margin-top:2rem' }, [more]), grid.nextSibling);
     }
     if (tabs) {
-      cats.sort(function (a, b) { return (b.k === 'ugc-product-ads') - (a.k === 'ugc-product-ads'); }); // video ads come right after "All"
+      cats.sort(function (a, b) { return isUgc(b.k) - isUgc(a.k); }); // video ads come right after "All"
       tabs.innerHTML = '';
       if (cats.length > 1 && content.projectsFilter !== false) {
         tabs.style.display = '';
@@ -223,7 +225,44 @@
     if (!e.target.closest || !e.target.closest('.filter-tab')) return;
     var g = document.querySelector('.projects-grid'); if (g) g.classList.add('expanded');
     var w = document.querySelector('.cms-more-wrap'); if (w) w.remove();
+    var part = document.querySelector('.ugc-part'); if (!part) return;
+    var f = e.target.closest('.filter-tab').getAttribute('data-filter'), only = isUgc(f);
+    part.classList.toggle('hidden', f !== 'all' && !only);
+    part.classList.toggle('is-open', only);
+    if (g) g.classList.toggle('hidden', only);
   });
+
+  /* ---------- UGC Ads: the video projects get their own row above the other projects ---------- */
+  function placeUgc() {
+    var grid = document.querySelector('.projects-grid');
+    if (!grid || EDIT) return;
+    var all = Array.prototype.slice.call(grid.children);
+    var ads = all.filter(function (c) { return isUgc(c.getAttribute('data-category')); });
+    if (!ads.length) return;
+    var row = h('div', { class: 'ugc-row', tabindex: '0', role: 'group', 'aria-label': 'UGC Ads videos' });
+    ads.forEach(function (c) { c.classList.remove('reveal', 'more-hidden'); row.appendChild(c); });
+    function arrow(dir, label) {
+      var b = h('button', { class: 'ugc-arrow', type: 'button', 'aria-label': label });
+      b.innerHTML = ARROW;
+      if (dir < 0) b.classList.add('is-prev');
+      b.addEventListener('click', function () { row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: 'smooth' }); });
+      return b;
+    }
+    var prev = arrow(-1, 'Previous videos'), next = arrow(1, 'Next videos');
+    function sync() { prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 4; }
+    row.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
+    grid.parentNode.insertBefore(h('div', { class: 'ugc-part' }, [
+      h('div', { class: 'ugc-head' }, [h('h3', { class: 'ugc-title', text: 'UGC Ads' }), h('div', { class: 'ugc-arrows' }, [prev, next])]), row]), grid);
+    sync();
+    // the projects left in the grid close the gaps
+    Array.prototype.forEach.call(grid.children, function (c, i) {
+      c.classList.toggle('more-hidden', i >= 9);
+      var n = c.querySelector('.project-number'); if (n) n.textContent = String(i + 1).padStart(2, '0');
+    });
+    grid.classList.remove('expanded');
+    var more = document.querySelector('.cms-more-wrap'); if (more) more.remove();
+    ensureMore();
+  }
 
   /* ---------- apply everything ---------- */
   function sectionList() {
@@ -401,6 +440,7 @@
       document.head.appendChild(sc);
       return;
     }
+    placeUgc();
     ensureMore();
     function load(url) { return fetch(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
     function filled(c) { return c && typeof c === 'object' && Object.keys(c).length; }
@@ -409,7 +449,7 @@
       if (filled(c)) return c;
       return load(BASE + 'content.default.json').then(function (d) { d = d || {}; d.__default = true; return d; });
     }).then(function (c) {
-      if (c && typeof c === 'object') { content = c; apply(); }
+      if (c && typeof c === 'object') { content = c; apply(); placeUgc(); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
