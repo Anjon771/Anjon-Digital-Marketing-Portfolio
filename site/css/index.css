@@ -2572,4 +2572,5 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
   .pb-book { --t: 246px; }
   .pb-text p { font-size: 14px; -webkit-line-clamp: 3; }
 }
-@media (max-width: 345px) { .header .btn-sm { padding-inline: .7rem; } }
+/* smallest phones: the menu button stays fully on screen */
+@media (max-width: 345px) { .header .container { padding-inline: 10px; } .header .nav { gap: .5rem; } .header .logo { font-size: 1.05rem; gap: 6px; } .header .btn-sm svg { display: none; } }
