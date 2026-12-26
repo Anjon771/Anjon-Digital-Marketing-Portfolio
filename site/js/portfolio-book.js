@@ -109,10 +109,7 @@
     if (still) { settle(); return; }
     busy = true;
     var turn = dir > 0 ? 'pb-leaf' : 'pb-leaf is-back';
-    if (matchMedia('(max-width: 640px)').matches) { // phone: one page, picture above the text
-      var now = left(c, k) + right(c, k), was = left(oc, ok) + right(oc, ok);
-      el.book.innerHTML = (dir > 0 ? now : was) + '<div class="' + turn + '">' + (dir > 0 ? was : now) + '</div>';
-    } else el.book.innerHTML = dir > 0 ? left(oc, ok) + right(c, k) + '<div class="' + turn + '">' + right(oc, ok) + left(c, k) + '</div>'
+    el.book.innerHTML = dir > 0 ? left(oc, ok) + right(c, k) + '<div class="' + turn + '">' + right(oc, ok) + left(c, k) + '</div>'
       : left(c, k) + right(oc, ok) + '<div class="' + turn + '">' + right(c, k) + left(oc, ok) + '</div>';
     var ended = false;
     function end() { if (ended) return; ended = true; busy = false; settle(); if (queued) { var q = queued; queued = null; go(q[0], q[1], q[2]); } }

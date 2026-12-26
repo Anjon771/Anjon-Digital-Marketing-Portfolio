@@ -2525,7 +2525,7 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
   .pb-text { padding: 28px 28px 30px; }
 }
 @media (max-width: 640px) {
-  /* phone: heading, all categories and the whole open page fit on one screen */
+  /* phone: heading, all categories and the open book fit on one screen */
   .portfolio.has-book { padding-top: 1.35rem; padding-bottom: 2.75rem; }
   .has-book .section-heading { margin-bottom: .9rem; }
   .pb-main { gap: 14px; }
@@ -2535,24 +2535,27 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
   .pb-tabs i { display: none; }
   .pb-tabs .pb-ti, .pb-tabs .is-on .pb-ti:has(img) { width: 19px; height: 19px; margin: 0; }
   .pb-tabs .is-on .pb-ti:has(img) { padding: 2px; }
-  .pb-book { --t: 226px; aspect-ratio: auto; height: clamp(440px, calc(100svh - 372px), 600px); perspective: 1500px; }
-  .pb-book::before { inset: 5px -4px -6px; }
-  .pb-page { left: 0; right: auto; width: 100%; }
-  .pb-r { top: 0; height: calc(100% - var(--t)); border-radius: 12px 12px 0 0; }
-  .pb-l { top: auto; bottom: 0; height: var(--t); border-radius: 0 0 12px 12px; }
-  .pb-l::after { background: none; }
-  .pb-r::after { background: linear-gradient(90deg, rgba(0, 0, 0, .2), transparent 9%); }
-  .pb-fan { display: none; }
-  .pb-text { padding: 14px 18px 18px; }
-  .pb-kind { font-size: 14.5px; }
-  .pb-ic { width: 30px; height: 30px; border-radius: 9px; }
-  .pb-title { font-size: clamp(1.3rem, 6vw, 1.55rem); line-height: 1.12; letter-spacing: -.03em; margin: auto 0 5px; }
-  .pb-text p { max-width: none; font-size: 14.5px; line-height: 1.45; margin-bottom: 12px; }
-  .pb-btn { width: 100%; justify-content: center; min-height: 46px; flex: none; }
-  .pb-shot.is-shot { padding: 16px; }
-  .pb-leaf { left: 0; width: 100%; animation: pb-turn .75s cubic-bezier(.6, .05, .3, 1) forwards; }
-  .pb-leaf .pb-l { transform: none; }
-  @keyframes pb-turn { 75% { opacity: 1; } to { transform: rotateY(-112deg); opacity: 0; } }
+  /* the whole open book, both pages side by side as on a computer */
+  .pb-book { aspect-ratio: auto; height: clamp(372px, calc(100svh - 456px), 470px); perspective: 1400px; margin: 0 -4px; }
+  .pb-book::before { inset: 5px -4px -6px; border-radius: 10px; }
+  .pb-l { border-radius: 9px 0 0 9px; }
+  .pb-r { border-radius: 0 9px 9px 0; }
+  .pb-text { padding: 13px 13px 14px; }
+  .pb-kind { gap: 7px; font-size: 12px; line-height: 1.2; }
+  .pb-kind b { font-size: 12px; white-space: nowrap; }
+  .pb-ic { width: 25px; height: 25px; border-radius: 7px; }
+  .pb-ic svg { width: 15px; height: 15px; }
+  .pb-ic img { width: 16px; height: 16px; }
+  .pb-fan { margin: 8px 0 10px; }
+  .pb-fan > div { --q: min(84cqh, 49cqw); }
+  .pb-fan button { border-width: 3px; border-radius: 7px; margin: 0 -7px; }
+  .pb-fan img { border-radius: 4px; }
+  .pb-title { font-size: clamp(1rem, 4.7vw, 1.22rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 5px; }
+  .pb-text p { max-width: none; font-size: 12.5px; line-height: 1.4; margin-bottom: 11px; }
+  .pb-btn { width: 100%; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; font-size: 13px; flex: none; }
+  .pb-btn svg { width: 14px; height: 14px; }
+  .pb-shot.is-shot { padding: 9px; }
+  .pb-shot.is-shot > img { border-radius: 6px; }
   .pb-bar { gap: 8px; margin-top: 18px; }
   .pb-arrow { width: 46px; height: 46px; }
   .pb-strip { gap: 8px; scroll-snap-type: x proximity; }
@@ -2573,8 +2576,12 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
 }
 @media (max-width: 385px) {
   .has-book .section-heading { font-size: 1.42rem; }
-  .pb-book { --t: 246px; }
-  .pb-text p { font-size: 14px; }
+}
+@media (max-width: 345px) {
+  .pb-text { padding-inline: 10px; }
+  .pb-text p { font-size: 12px; }
+  .pb-btn { font-size: 12px; }
+  .pb-btn svg { display: none; }
 }
 /* smallest phones: the menu button stays fully on screen */
 @media (max-width: 345px) { .header .container { padding-inline: 10px; } .header .nav { gap: .5rem; } .header .logo { font-size: 1.05rem; gap: 6px; } .header .btn-sm svg { display: none; } }
