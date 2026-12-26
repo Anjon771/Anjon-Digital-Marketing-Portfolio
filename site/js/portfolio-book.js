@@ -53,11 +53,13 @@
   /* ---------- pages ---------- */
   function icon(C) { return /\.svg$/.test(C.icon) ? '<img alt="" src="' + opts.base + 'assets/icons/' + C.icon + '">' : line(C.icon); }
   function pic(p, alt) { return '<img alt="' + esc(alt) + '" src="' + esc(p.page) + '" data-small="' + esc(p.small) + '" decoding="async" draggable="false">'; }
+  // the small picture is already loaded, so it shows until the sharp one arrives
+  function under(p) { var u = p.small; try { u = encodeURI(decodeURI(u)); } catch (e) { /* keep as is */ } return ' style="background-image:url(&quot;' + esc(u) + '&quot;)"'; }
   function left(c, k) {
     var C = cats[c], p = C.items[k], n = C.items.length, fan = '';
     for (var i = 1; i < 4 && i < n; i++) {
       var j = (k + i) % n, q = C.items[j];
-      fan += '<button type="button" class="is-' + q.kind + '" data-go="' + j + '" title="' + esc(q.title) + '" aria-label="Show ' + esc(q.title) + '">' + pic(q, '').replace('<img', '<img loading="lazy"') + '</button>';
+      fan += '<button type="button" class="is-' + q.kind + '" data-go="' + j + '" title="' + esc(q.title) + '" aria-label="Show ' + esc(q.title) + '"' + under(q) + '>' + pic(q, '').replace('<img', '<img loading="lazy"') + '</button>';
     }
     return '<div class="pb-page pb-l" style="--c:' + C.color + '"><div class="pb-text"><div class="pb-kind"><span class="pb-ic">' + icon(C) + '</span>' + esc(C.name) + '<b>' + (k + 1) + ' / ' + n + '</b></div>' +
       '<div class="pb-fan"><div>' + fan + '</div></div><h3 class="pb-title">' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p>' +
@@ -66,7 +68,7 @@
   }
   function right(c, k, on) {
     var C = cats[c], p = C.items[k], film = on && p.kind === 'video' && !still && !saveData;
-    return '<div class="pb-page pb-r" style="--c:' + C.color + '"><div class="pb-shot is-' + p.kind + '"' + (p.kind === 'site' ? ' style="background-image:url(&quot;' + esc(encodeURI(decodeURI(p.small))) + '&quot;)"' : '') + '>' + pic(p, p.title) +
+    return '<div class="pb-page pb-r" style="--c:' + C.color + '"><div class="pb-shot is-' + p.kind + '"' + (p.kind === 'site' ? under(p) : '') + '>' + pic(p, p.title) +
       (film ? '<video src="' + esc(p.full) + '" poster="' + esc(p.small) + '" muted loop playsinline preload="metadata"></video>' : '') +
       '<button type="button" data-open aria-label="Open ' + esc(p.title) + '"></button></div></div>';
   }
