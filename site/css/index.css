@@ -743,50 +743,45 @@ section {
 }
 
 .tech-strip-label {
-  display: inline-flex;
-  align-items: center;
-  gap: .6rem;
   font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   text-transform: uppercase;
-  letter-spacing: .14em;
+  letter-spacing: 1.5px;
   color: var(--text-tertiary);
-  margin-bottom: 1rem;
-}
-.tech-strip-label::before {
-  content: "";
-  width: 22px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent-gradient);
+  margin-bottom: var(--space-md);
 }
 
-/* compact static row of real logos (boxless) */
 .tech-icons {
   display: flex;
-  align-items: center;
-  gap: clamp(.7rem, 1.5vw, 1.15rem);
+  gap: var(--space-md);
   flex-wrap: wrap;
 }
-.tech-icon {
-  display: inline-flex;
-  background: none;
-  border: none;
-  padding: 0;
-  transition: transform var(--transition-base), filter var(--transition-base);
-}
-.tech-logo {
-  height: 22px;
-  width: auto;
-  max-width: 66px;
-  object-fit: contain;
-  display: block;
-}
-/* dark background (default): mono/dark logos shown white */
-.tech-logo.mono { filter: brightness(0) invert(1); }
-body.light-mode .tech-logo.mono { filter: none; }
 
-.tech-icon:hover { transform: translateY(-3px) scale(1.08); }
+.tech-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-base);
+  font-size: 1.25rem;
+  font-weight: var(--fw-bold);
+  color: var(--text-secondary);
+}
+
+.tech-icon:hover {
+  border-color: var(--accent-purple);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glow);
+}
+
+.tech-icon svg {
+  width: 24px;
+  height: 24px;
+}
 
 /* ============================================================
    9. ABOUT SECTION
