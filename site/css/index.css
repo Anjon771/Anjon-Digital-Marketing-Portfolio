@@ -796,14 +796,23 @@ section {
   color: var(--brand, var(--accent));
   transition: transform var(--transition-base), filter var(--transition-base);
 }
-.tech-icon svg {
-  width: 32px;
-  height: 32px;
+.tech-logo {
+  height: 30px;
+  width: auto;
+  max-width: 98px;
+  object-fit: contain;
   display: block;
 }
+/* dark background (default): mono/dark logos shown white */
+.tech-logo.mono { filter: brightness(0) invert(1); }
+body.light-mode .tech-logo.mono { filter: none; }
+
 .tech-icon:hover {
-  transform: translateY(-4px) scale(1.12);
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--brand, var(--accent)) 55%, transparent));
+  transform: translateY(-4px) scale(1.1);
+  filter: drop-shadow(0 7px 16px rgba(0, 0, 0, .35));
+}
+body.light-mode .tech-icon:hover {
+  filter: drop-shadow(0 7px 16px rgba(17, 24, 39, .18));
 }
 
 @media (prefers-reduced-motion: reduce) {
