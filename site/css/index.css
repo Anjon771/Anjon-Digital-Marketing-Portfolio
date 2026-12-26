@@ -1608,7 +1608,7 @@ section {
     radial-gradient(60% 120% at 50% 0%, rgba(var(--accent-rgb), .06), transparent 60%),
     var(--bg-primary);
   border-top: 1px solid var(--border-color);
-  padding: clamp(.8rem, 1.6vw, 1.1rem) 0 .75rem;
+  padding: clamp(.55rem, 1vw, .75rem) 0 .5rem;
   overflow: hidden;
 }
 .footer::before {
@@ -1629,7 +1629,7 @@ section {
   justify-content: space-between;
   gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
   flex-wrap: wrap;
-  padding-bottom: clamp(.7rem, 1.4vw, .95rem);
+  padding-bottom: clamp(.45rem, .9vw, .6rem);
 }
 .ft-bar .logo { flex: none; }
 .ft-nav {
@@ -1653,7 +1653,7 @@ section {
 
 .footer-bottom {
   border-top: 1px solid var(--border-color);
-  padding-top: .75rem;
+  padding-top: .5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1686,9 +1686,11 @@ section {
 }
 
 @media (max-width: 680px) {
-  .ft-bar { flex-direction: column; text-align: center; gap: 1.1rem; }
-  .footer-bottom { flex-direction: column; text-align: center; gap: .85rem; }
-  .ft-bottom-right { flex-direction: column-reverse; gap: .8rem; }
+  .footer { padding: .7rem 0 .6rem; }
+  .ft-bar { flex-direction: column; text-align: center; gap: .55rem; }
+  .ft-nav { gap: .35rem .85rem; }
+  .footer-bottom { flex-direction: column; text-align: center; gap: .45rem; padding-top: .55rem; }
+  .ft-bottom-right { flex-direction: row; justify-content: center; gap: .9rem; }
 }
 
 /* ============================================================
