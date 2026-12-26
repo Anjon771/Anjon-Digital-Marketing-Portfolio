@@ -22,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     lastScrollY = scrollY;
   }
 
-  window.addEventListener('scroll', handleHeaderScroll, { passive: true });
   handleHeaderScroll(); // Initial check
 
   /* ==========================================================
@@ -222,7 +221,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  window.addEventListener('scroll', updateActiveNavLink, { passive: true });
+  // Once per frame at most: reading positions more often makes phones lay the page out again
+  let scrollFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      handleHeaderScroll();
+      updateActiveNavLink();
+    });
+  }, { passive: true });
+
+  // Animations run only in the sections near the screen, which spares a phone's processor and battery
+  const awayObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => entry.target.classList.toggle('is-away', !entry.isIntersecting));
+  }, { rootMargin: '150px 0px' });
+  sections.forEach(section => awayObserver.observe(section));
 
   /* ==========================================================
      5. SCROLL REVEAL ANIMATIONS — fade-up on scroll
@@ -461,8 +474,6 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================
      10. CONTACT FORM — validation + submission
      ========================================================== */
-  document.querySelectorAll('link[data-late]').forEach(l => { l.media = 'all'; }); // fonts load without holding up the page
-
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('submit-btn');
   const formMessage = document.getElementById('form-message');

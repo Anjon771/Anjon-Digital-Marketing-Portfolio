@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- Only this site's own scripts may run, and data may go only to the services named here -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://formsubmit.co; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WTzC7E7Mk0wmPbDjR+H8fqpPC0WbISfhMDaWobEZQFk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://formsubmit.co; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Anjon — AI digital marketing, website and e-commerce development, SEO &amp; GEO, SaaS apps and business automation for growing brands worldwide.">
@@ -30,12 +30,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='url(%23g)'/><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%237C5CFC'/><stop offset='100%25' stop-color='%234C6FFF'/></linearGradient></defs><text x='50%25' y='55%25' text-anchor='middle' dominant-baseline='central' fill='white' font-family='sans-serif' font-weight='bold' font-size='16'>A</text></svg>">
 
   <!-- Stylesheets -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" data-late>
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
-  <link rel="stylesheet" href="css/index.css?v=20261226zs">
-  <link rel="stylesheet" href="css/cms.css?v=20261226zs">
+  <link rel="stylesheet" href="css/index.css?v=20261226zt">
+  <link rel="stylesheet" href="css/cms.css?v=20261226zt">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -58,6 +54,8 @@
   </script>
 </head>
 <body>
+  <!-- Light or dark before the first paint. If this line changes, its sha256 in the Content-Security-Policy changes too. -->
+  <script>try{var t=localStorage.getItem('anjon-theme');if(t?t==='light':matchMedia('(prefers-color-scheme: light)').matches)document.body.classList.add('light-mode')}catch(e){}</script>
 
   <!-- ============================================================
        HEADER
@@ -194,7 +192,9 @@
         <div class="hero-photo-wrapper">
           <div class="hero-photo-blob"></div>
           <img
-            src="assets/images/hero-photo.jpg"
+            src="assets/images/hero-photo.webp"
+            srcset="assets/images/hero-photo-560.webp 560w, assets/images/hero-photo.webp 760w"
+            sizes="(max-width: 767px) 260px, (max-width: 1023px) 320px, 440px"
             alt="Anjon — AI Digital Marketer and Web Developer"
             class="hero-photo"
             loading="eager"
@@ -222,7 +222,7 @@
   <section class="about" id="about">
     <div class="container ab-grid">
       <div class="ab-photo reveal">
-        <img src="assets/images/anjon-evening.webp" alt="Anjon sitting on park steps at dusk, in a white hoodie" width="1080" height="1080" loading="lazy" decoding="async">
+        <img src="assets/images/anjon-evening.webp" srcset="assets/images/anjon-evening-720.webp 720w, assets/images/anjon-evening.webp 1080w" sizes="(max-width: 767px) 90vw, 560px" alt="Anjon sitting on park steps at dusk, in a white hoodie" width="1080" height="1080" loading="lazy" decoding="async">
       </div>
 
       <div class="ab-copy">
@@ -1758,10 +1758,10 @@
   </footer>
 
   <!-- JavaScript -->
-  <script src="js/theme.js?v=20261226zs" defer></script>
-  <script src="js/vendor/lenis.min.js?v=20261226zs" defer></script>
-  <script src="js/main.js?v=20261226zs" defer></script>
-  <script src="js/portfolio-book.js?v=20261226zs" defer></script>
-  <script src="js/cms.js?v=20261226zs" defer></script>
+  <script src="js/theme.js?v=20261226zt" defer></script>
+  <script src="js/vendor/lenis.min.js?v=20261226zt" defer></script>
+  <script src="js/main.js?v=20261226zt" defer></script>
+  <script src="js/portfolio-book.js?v=20261226zt" defer></script>
+  <script src="js/cms.js?v=20261226zt" defer></script>
 </body>
 </html>
