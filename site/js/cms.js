@@ -429,6 +429,9 @@
     grid.parentNode.insertBefore(h('div', { class: 'text-center cms-more-wrap', style: 'margin-top:2rem' }, [more]), grid.nextSibling);
   }
 
+  // the magazine (portfolio-book.js) reads the finished project cards; the admin keeps the plain grid
+  function placeBook() { if (!EDIT && window.PortfolioBook) window.PortfolioBook.place({ base: BASE, open: openBox }); }
+
   /* ---------- boot ---------- */
   function boot() {
     assignKeys();
@@ -443,6 +446,7 @@
     }
     placeUgc();
     ensureMore();
+    placeBook();
     function load(url) { return fetch(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
     function filled(c) { return c && typeof c === 'object' && Object.keys(c).length; }
     // GitHub Pages: content.json is what the admin saved. Netlify: the API serves it.
@@ -450,7 +454,7 @@
       if (filled(c)) return c;
       return load(BASE + 'content.default.json').then(function (d) { d = d || {}; d.__default = true; return d; });
     }).then(function (c) {
-      if (c && typeof c === 'object') { content = c; apply(); placeUgc(); }
+      if (c && typeof c === 'object') { content = c; apply(); placeUgc(); placeBook(); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
