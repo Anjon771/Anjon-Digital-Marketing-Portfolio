@@ -15,8 +15,10 @@
   var content = {}, snaps = new Map(), touched = new Set(), keyed = [], origProjects = null, origGrid = '', origTabs = '';
   var projKey = '', listKey = '', orderNow = '', selected = null, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Copies and lists kept outside the page live in a document of their own, where pictures do not load.
+  var INERT = document.implementation.createHTMLDocument(''), DOC = document;
   function h(tag, attrs, kids) {
-    var e = document.createElement(tag);
+    var e = DOC.createElement(tag);
     for (var k in (attrs || {})) {
       if (attrs[k] == null || attrs[k] === false) continue;
       if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
@@ -164,7 +166,7 @@
   var lists = {};
   function addList(id, box, items) {
     var L = lists[id] = { box: box, items: {}, all: [], clones: [], sub: [], end: items.length ? items[items.length - 1].nextSibling : null };
-    items.forEach(function (el) { var i = el.getAttribute('data-cms-item'); L.all.push(i); L.items[i] = { el: el, copy: el.cloneNode(true) }; });
+    items.forEach(function (el) { var i = el.getAttribute('data-cms-item'); L.all.push(i); L.items[i] = { el: el, copy: INERT.importNode(el, true) }; });
   }
   function itemsOf(box) { return Array.prototype.filter.call(box.children, function (c) { return c.hasAttribute('data-cms-item'); }); }
   function setupLists() {
@@ -180,7 +182,7 @@
     found.forEach(function (f) { addList(f[0], f[1], itemsOf(f[1])); });
   }
   function copyItem(L, of, id) {
-    var el = L.items[of].copy.cloneNode(true);
+    var el = document.importNode(L.items[of].copy, true);
     el.setAttribute('data-cms-item', id); el.setAttribute('data-cms-of', of);
     var inside = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*')));
     inside.forEach(function (e) {
@@ -416,9 +418,12 @@
   }
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
   function isUgc(cat) { return /^ugc(-|$)/.test(cat || ''); }
+  // Visitors see the projects in the magazine only, so their cards are never put in the page: a phone need not lay out hundreds.
+  var pool = null, late = null; // the cards for the magazine; the file they come from
   function renderProjects(list) {
-    var grid = document.querySelector('.projects-grid'), tabs = document.querySelector('.filter-tabs');
+    var grid = late ? (pool = h('div')) : document.querySelector('.projects-grid'), tabs = document.querySelector('.filter-tabs');
     if (!grid) return;
+    if (pool) DOC = INERT;
     grid.innerHTML = ''; grid.classList.remove('hidden');
     var oldPart = document.querySelector('.ugc-part'); if (oldPart) oldPart.remove();
     var cats = [];
@@ -435,11 +440,12 @@
         fixHref(a); info.appendChild(a);
       }
       var card = h('div', { class: 'project-card reveal reveal-delay-' + ((i % 3) + 1), 'data-category': ck, 'data-cms-gen': '1', 'data-i': i, 'data-file': /^(https?:|assets\/|blob:)/.test(p.file || '') ? safeUrl(p.file) || null : null }, [wrap, info]);
-      grid.appendChild(card); reveal(card);
+      grid.appendChild(card); if (!pool) reveal(card);
     });
+    DOC = document;
     var oldMore = document.querySelector('.cms-more-wrap'); if (oldMore) oldMore.remove();
     var LIMIT = 9;
-    if (list.length > LIMIT && !EDIT) {
+    if (list.length > LIMIT && !EDIT && !pool) {
       grid.classList.remove('expanded');
       Array.prototype.forEach.call(grid.children, function (card, i) { if (i >= LIMIT) card.classList.add('more-hidden'); });
       var more = h('button', { class: 'btn btn-secondary cms-more', type: 'button', text: 'Show all ' + list.length + ' projects' });
@@ -472,7 +478,7 @@
   /* ---------- UGC Ads: the video projects get their own row below the other projects ---------- */
   function placeUgc() {
     var grid = document.querySelector('.projects-grid');
-    if (!grid || EDIT) return;
+    if (!grid || EDIT || late) return;
     var all = Array.prototype.slice.call(grid.children);
     var ads = all.filter(function (c) { return isUgc(c.getAttribute('data-category')); });
     if (!ads.length) return;
@@ -713,7 +719,7 @@
 
   function ensureMore() {
     var grid = document.querySelector('.projects-grid');
-    if (!grid || EDIT || document.querySelector('.cms-more-wrap')) return;
+    if (!grid || EDIT || late || document.querySelector('.cms-more-wrap')) return;
     var hidden = grid.querySelectorAll('.more-hidden').length;
     if (!hidden) return;
     var more = h('button', { class: 'btn btn-secondary cms-more', type: 'button', text: 'Show all ' + grid.children.length + ' projects' });
@@ -722,7 +728,7 @@
   }
 
   // the magazine (portfolio-book.js) reads the finished project cards; in the admin a click on it opens the project's form
-  function placeBook() { if (window.PortfolioBook) window.PortfolioBook.place({ base: BASE, open: openBox, cats: content.cats, url: safeUrl, edit: EDIT }); }
+  function placeBook() { if (window.PortfolioBook && !(late && !pool)) window.PortfolioBook.place({ from: pool, base: BASE, open: openBox, cats: content.cats, url: safeUrl, edit: EDIT }); }
 
   /* ---------- boot ---------- */
   function boot() {
@@ -730,17 +736,30 @@
     placeBoxes();
     var g = document.querySelector('.projects-grid'); origGrid = g ? g.innerHTML : '';
     var tb = document.querySelector('.filter-tabs'); origTabs = tb ? tb.innerHTML : '';
-    if (EDIT) {
+    var file = g && g.getAttribute('data-from');
+    if (file && EDIT) { // the editor works on the full list
+      load(BASE + file, true).then(function (t) { if (t) origGrid = g.innerHTML = t; edit(); });
+      return;
+    }
+    if (file && window.PortfolioBook && 'IntersectionObserver' in window) {
+      late = file;
+      load(BASE + file, true).then(function (t) {
+        if (pool) return; // the admin's own list was quicker
+        if (t) pool = new DOMParser().parseFromString(t, 'text/html').body; else late = null;
+        placeUgc(); ensureMore(); placeBook();
+      });
+    }
+    function edit() {
       var l = document.querySelector('link[href*="/api/theme.css"]'); if (l) l.remove();
       var sc = document.createElement('script'); sc.src = BASE + 'js/theme.js';
       sc.onload = function () { startEditor(); };
       document.head.appendChild(sc);
-      return;
     }
+    if (EDIT) return edit();
     placeUgc();
     ensureMore();
     placeBook();
-    function load(url) { return fetch(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    function load(url, text) { return fetch(url, { credentials: 'same-origin', cache: text ? 'default' : 'no-cache' }).then(function (r) { return r.ok ? (text ? r.text() : r.json()) : null; }).catch(function () { return null; }); }
     function filled(c) { return c && typeof c === 'object' && Object.keys(c).length; }
     // GitHub Pages: content.json is what the admin saved. Netlify: the API serves it.
     load(STATIC_HOST ? BASE + 'content.json' : '/api/content').then(function (c) {

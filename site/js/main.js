@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Soft wheel scrolling with a mouse or touchpad. Phones keep their own scrolling.
   let wheelScroll = null;
   const inEditor = window.parent !== window;
-  if (window.Lenis && !prefersReducedMotion && !inEditor && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const softWheel = () => {
     wheelScroll = new Lenis({
       autoRaf: true,
       lerp: 0.09,
@@ -114,6 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
       wheelScroll.stop();
       wheelScroll.start();
     }, true);
+  };
+  if (!prefersReducedMotion && !inEditor && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const own = document.currentScript.src; // phones never download it
+    const lenis = Object.assign(document.createElement('script'), { src: own.replace('main.js', 'vendor/lenis.min.js'), onload: softWheel });
+    document.head.appendChild(lenis);
   }
 
   function goToSection(target, behavior) {
@@ -797,3 +802,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('cms:lists', draw);
   draw();
 })();
+
+// The next visit opens from what this one downloaded (sw.js)
+if ('serviceWorker' in navigator && window.parent === window && document.getElementById('home') && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

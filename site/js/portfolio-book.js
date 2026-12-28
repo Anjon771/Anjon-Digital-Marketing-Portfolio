@@ -50,9 +50,9 @@
   var cats = [], c = 0, k = 0, busy = false, queued = null, visible = false, timer = 0, sign = '', opts = {}, el = null;
 
   /* ---------- data ---------- */
-  function read(sec) {
+  function read(sec, from) { // from: the cards may wait outside the page
     var by = {}, list = [];
-    all('.project-card', sec).forEach(function (card) {
+    all('.project-card', from).forEach(function (card) {
       var img = card.querySelector('img.project-image'), key = card.getAttribute('data-category') || '', a = card.querySelector('.project-link');
       if (!img || !key) return;
       if (!by[key]) { // look and order can be set in the admin (content.cats)
@@ -77,14 +77,14 @@
 
   /* ---------- pages ---------- */
   function icon(C) { return /^</.test(C.icon) ? line(C.icon) : '<img alt="" src="' + esc(/\//.test(C.icon) ? opts.url(C.icon) : opts.base + 'assets/icons/' + C.icon) + '">'; }
-  function pic(p, alt) { return '<img alt="' + esc(alt) + '" src="' + esc(p.page) + '" data-small="' + esc(p.small) + '" decoding="async" draggable="false">'; }
+  function pic(p, alt) { return '<img alt="' + esc(alt) + '" src="' + esc(p.page) + '" data-small="' + esc(p.small) + '"' + (el && el.box.classList.contains('is-far') ? ' loading="lazy"' : '') + ' decoding="async" draggable="false">'; }
   // the small picture is already loaded, so it shows until the sharp one arrives
   function under(p) { var u = p.small; try { u = encodeURI(decodeURI(u)); } catch (e) { /* keep as is */ } return ' style="background-image:url(&quot;' + esc(u) + '&quot;)"'; }
   function left(c, k) {
     var C = cats[c], p = C.items[k], n = C.items.length, fan = '', f = psd(p);
     for (var i = 1; i < 4 && i < n; i++) {
       var j = (k + i) % n, q = C.items[j];
-      fan += '<button type="button" class="is-' + q.kind + '" data-go="' + j + '" title="' + esc(q.title) + '" aria-label="Show ' + esc(q.title) + '"' + under(q) + '>' + pic(q, '').replace('<img', '<img loading="lazy"') + '</button>';
+      fan += '<button type="button" class="is-' + q.kind + '" data-go="' + j + '" title="' + esc(q.title) + '" aria-label="Show ' + esc(q.title) + '"' + under(q) + '>' + pic(q, '').replace(/ loading="lazy"|$/, '').replace('<img', '<img loading="lazy"') + '</button>';
     }
     return '<div class="pb-page pb-l" style="--c:' + C.color + '"><div class="pb-text"><div class="pb-kind"><span class="pb-ic">' + icon(C) + '</span>' + esc(C.name) + '<b>' + (k + 1) + ' / ' + n + '</b></div>' +
       '<div class="pb-fan"><div>' + fan + '</div></div><h3 class="pb-title">' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p>' +
@@ -227,6 +227,12 @@
     }, { passive: true });
     box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', run); box.addEventListener('focusin', stop); box.addEventListener('touchstart', stop, { passive: true });
     new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; film(); run(); }, { threshold: 0.3 }).observe(el.book);
+    // its pictures wait until the visitor comes closer
+    if (!opts.edit) {
+      box.classList.add('is-far');
+      var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); box.classList.remove('is-far'); all('.pb-book img', box).forEach(function (i) { i.loading = 'eager'; }); } }, { rootMargin: '1500px 0px' });
+      near.observe(box);
+    }
     sec.classList.add('has-book');
     // the page just changed height: a visitor who came in on a link such as #contact stays at that section
     var aim = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
@@ -238,7 +244,7 @@
       var sec = document.getElementById('portfolio');
       if (!sec || !sec.querySelector('.filter-tabs') || !('IntersectionObserver' in window)) return;
       opts = o;
-      var list = read(sec), now = JSON.stringify(list), was = cats[c] && [cats[c].key, k];
+      var list = read(sec, o.from || sec), now = JSON.stringify(list), was = cats[c] && [cats[c].key, k];
       if (!list.length) { sec.classList.remove('has-book'); return; }
       if (now === sign) return;
       sign = now; cats = list; c = 0; k = 0; busy = false; queued = null;

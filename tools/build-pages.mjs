@@ -2,6 +2,7 @@
 // Usage: node tools/build-pages.mjs /repo-name     (an empty path means the site is at the domain root)
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const base = `${(process.argv[2] || '').replace(/\/+$/, '')}/`;
 const site = 'site';
@@ -24,6 +25,17 @@ const meta = (name, value) => { home = home.replace(new RegExp(`(<meta (?:name|p
 if (about.title) { home = home.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(about.title)}</title>`); meta('og:title', about.title); meta('twitter:title', about.title); }
 if (about.description) ['description', 'og:description', 'twitter:description'].forEach((n) => meta(n, about.description));
 if (/^assets\//.test(about.image || '') && process.env.GITHUB_REPOSITORY_OWNER) ['og:image', 'twitter:image'].forEach((n) => meta(n, `https://${process.env.GITHUB_REPOSITORY_OWNER.toLowerCase()}.github.io${base}${about.image}`));
+// The hundreds of projects are most of the page's weight and sit far below the first screen. They go into a file of
+// their own that cms.js fetches right after the page has opened; the first few stay in the page itself.
+const KEEP = 6;
+const grid = home.match(/<div class="projects-grid">([\s\S]*?)\n      <\/div>/);
+const cards = grid ? grid[1].split(/(?=\n        <div class="project-card)/).filter((c) => c.trim()) : [];
+if (cards.length > KEEP) {
+  const all = cards.join('');
+  write('projects.html', all);
+  const v = createHash('sha1').update(all).digest('hex').slice(0, 10);
+  home = home.replace(grid[0], () => `<div class="projects-grid" data-from="projects.html?v=${v}">${cards.slice(0, KEEP).join('')}\n      </div>`);
+}
 write('index.html', home);
 
 // Pages created in the admin: one real file each, at /p/<slug>/
@@ -35,4 +47,4 @@ for (const p of content.pages || []) {
   if (p.description) html = html.replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${esc(p.description)}">`);
   write(`p/${slug}/index.html`, html);
 }
-console.log(`Ready for ${base} with ${(content.pages || []).length} extra page(s).`);
+console.log(`Ready for ${base} with ${(content.pages || []).length} extra page(s), ${cards.length} projects.`);
