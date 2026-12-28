@@ -523,15 +523,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!isValid) return;
 
-      // Show loading state
-      submitBtn.disabled = true;
-      submitBtn.classList.add('loading');
-      const sendLabel = submitBtn.querySelector('.btn-text').textContent;
-      submitBtn.querySelector('.btn-text').textContent = 'Sending...';
-
-      // Send the message for real. FormSubmit forwards it to FORM_EMAIL.
-      // The very first submission sends an activation email to that address:
-      // click "Activate Form" in it once, then every message arrives normally.
       const saved = (window.CMS_PROFILE || {}).formEmail;
       const FORM_EMAIL = emailRegex.test(saved || '') ? saved : 'anjonbarua771@gmail.com';
       const chat = document.querySelector('#contact [data-cms-net="whatsapp"]');
@@ -550,10 +541,31 @@ document.addEventListener('DOMContentLoaded', () => {
         _honey: document.getElementById('hp-website').value
       };
 
+      // WhatsApp opens in a new tab with everything filled in; the visitor presses send there.
+      // It has to open right in the click, or the browser blocks it. The email below is a second copy.
+      const chatUrl = whatsappUrl(chat ? chat.href : '', '*' + payload.subject + '*\nName: ' + name + '\nEmail: ' + email +
+        '\nServices: ' + payload.services + '\nBudget: ' + payload.budget + '\n\n' + message.slice(0, 1500));
+      if (chatUrl) {
+        const tab = window.open(chatUrl, '_blank');
+        if (tab) tab.opener = null;
+        showSent(chatUrl);
+      }
+
+      // Show loading state (with WhatsApp open, the email goes in the background)
+      const sendLabel = submitBtn.querySelector('.btn-text').textContent;
+      if (!chatUrl) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('loading');
+        submitBtn.querySelector('.btn-text').textContent = 'Sending...';
+      }
+
+      // Send the message for real. FormSubmit forwards it to FORM_EMAIL.
+      // The very first submission sends an activation email to that address:
+      // click "Activate Form" in it once, then every message arrives normally.
       // The mail service is sometimes slow or down. Other ways to send are offered
       // after 15 seconds, and the wait ends after 90.
       const offerOtherWays = (lead) => {
-        if (!formMessage) return;
+        if (!formMessage || chatUrl) return;
         const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text, target: '_blank', rel: 'noopener noreferrer' });
         const body = message + '\n\n' + name + '\n' + email + '\nServices: ' + payload.services + '\nBudget: ' + payload.budget;
         formMessage.className = 'form-message error-msg';
@@ -567,6 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const tooLong = setTimeout(() => wait.abort(), 90000);
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(FORM_EMAIL), {
         signal: wait.signal,
+        keepalive: true, // a phone may switch to WhatsApp at once
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
@@ -574,15 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(res => res.json().then(data => ({ ok: res.ok, data: data })))
         .then(({ ok, data }) => {
           if (!ok || String(data.success) !== 'true') throw new Error(data.message || 'Send failed');
-          contactForm.reset();
-          if (formMessage) formMessage.style.display = 'none';
-          document.querySelectorAll('.project-tag.selected').forEach(tag => {
-            tag.classList.remove('selected');
-            tag.setAttribute('aria-pressed', 'false');
-          });
-          // Show the checkmark success panel in place of the form
-          contactForm.style.display = 'none';
-          if (successWrapper) successWrapper.classList.add('visible');
+          if (!chatUrl) showSent('');
         })
         .catch(() => offerOtherWays('Sorry, your message could not be sent. Your text is still here:'))
         .finally(() => {
@@ -593,6 +598,38 @@ document.addEventListener('DOMContentLoaded', () => {
           submitBtn.querySelector('.btn-text').textContent = sendLabel;
         });
     });
+  }
+
+  // The panel in place of the form. Without a WhatsApp number the email alone carries the message.
+  function showSent(chatUrl) {
+    contactForm.reset();
+    if (formMessage) formMessage.style.display = 'none';
+    document.querySelectorAll('.project-tag.selected').forEach(tag => {
+      tag.classList.remove('selected');
+      tag.setAttribute('aria-pressed', 'false');
+    });
+    contactForm.style.display = 'none';
+    if (!successWrapper) return;
+    let again = successWrapper.querySelector('.success-chat');
+    if (chatUrl) {
+      if (!again) {
+        again = Object.assign(document.createElement('a'), { className: 'btn btn-primary btn-sm success-chat', textContent: 'Open WhatsApp', target: '_blank', rel: 'noopener noreferrer' });
+        successWrapper.insertBefore(again, resetFormBtn);
+      }
+      again.href = chatUrl;
+    } else {
+      successWrapper.querySelector('.success-title').textContent = 'Message Sent!';
+      successWrapper.querySelector('.success-desc').textContent = "I've received your request and will get back to you soon.";
+    }
+    successWrapper.classList.add('visible');
+  }
+
+  // A chat link with the text filled in. The site's short link hides the number, so it is written here;
+  // a number set in the admin wins. A link without a readable number gives ''.
+  function whatsappUrl(link, text) {
+    const own = /(?:wa\.me\/|phone=)\+?(\d{8,15})/.exec(link);
+    const number = own ? own[1] : !link || link.includes('wa.link/rfzp5w') ? '8801812831659' : '';
+    return number && 'https://wa.me/' + number + '?text=' + encodeURIComponent(text);
   }
 
   // "Send Another Message" — return from the success panel back to the form

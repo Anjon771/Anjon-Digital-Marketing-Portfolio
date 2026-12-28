@@ -1943,6 +1943,8 @@ body.light-mode .theme-toggle .moon-icon {
   margin-bottom: var(--space-xl);
 }
 
+.success-chat { margin-bottom: 12px; }
+
 /* Book a Call Option Button */
 
 
