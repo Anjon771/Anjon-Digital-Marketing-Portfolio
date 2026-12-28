@@ -69,7 +69,7 @@
       // Parts the first round skips. They get names of their own, so the names above (used by saved edits) never move.
       Object.keys(MORE).forEach(function (kind) {
         root.querySelectorAll(MORE[kind]).forEach(function (el, i) {
-          if (el.hasAttribute('data-cms-key') || (kind === 'part' && !ownText(el))) return;
+          if (el.closest('[data-cms-gen]') || el.hasAttribute('data-cms-key') || (kind === 'part' && !ownText(el))) return;
           var key = rid + '/' + kind + ':' + (i + 1);
           el.setAttribute('data-cms-key', key); el.setAttribute('data-cms-kind', kind);
           snap(key, el);
@@ -219,6 +219,34 @@
       L.sub.forEach(function (x) { if (x[0] === 'list' && todo.indexOf(x[1]) < 0) todo.push(x[1]); });
     }
     document.dispatchEvent(new CustomEvent('cms:lists')); // main.js counts the services, reviews and so on again
+  }
+
+  /* ---------- the contact form's own boxes ---------- */
+  var boxesFirst = null, boxesNow = ''; // the boxes written in the page, used until the admin saves a list
+  function readBoxes() {
+    return Array.prototype.map.call(document.querySelectorAll('#contact-boxes [data-label]'), function (e) { return { id: e.id.replace('contact-', ''), label: e.getAttribute('data-label'), ph: e.placeholder }; });
+  }
+  function placeBoxes() {
+    var row = document.getElementById('contact-boxes'); if (!row) return;
+    if (!boxesFirst) { boxesFirst = readBoxes(); boxesNow = JSON.stringify(boxesFirst); }
+    var list = Array.isArray(content.formBoxes) ? content.formBoxes : boxesFirst, key = JSON.stringify(list);
+    if (key === boxesNow) return;
+    boxesNow = key;
+    var typed = {}, half = null;
+    row.querySelectorAll('[data-label]').forEach(function (e) { typed[e.id] = e.value; });
+    row.innerHTML = '';
+    list.slice(0, 12).forEach(function (b, i) {
+      var label = String((b && b.label) || '').trim().slice(0, 80); if (!label) return;
+      var id = 'contact-' + (/^[\w-]+$/.test(b.id || '') ? b.id : 'box' + i);
+      if (document.getElementById(id)) id += '-' + i;
+      var box = h(b.big ? 'textarea' : 'input', { id: id, type: b.big ? null : 'text', rows: b.big ? '3' : null, maxlength: b.big ? '600' : '200', 'data-label': label, class: b.big ? 'form-textarea' : 'form-input', placeholder: b.ph || null, required: b.req ? '' : null, 'aria-describedby': b.req ? id + '-error' : null });
+      box.value = typed[id] || '';
+      var f = h('div', { class: 'ct-field' }, [h('label', { for: id, class: 'form-label' }, [label, b.req ? null : ' ', b.req ? null : h('span', { class: 'ct-opt', text: '(optional)' })]), box, b.req ? h('div', { class: 'form-error', id: id + '-error', text: 'Please fill in this box' }) : null]);
+      // two in a row; one without a neighbour takes the whole row
+      if (b.big) { f.classList.add('ct-wide'); if (half) half.classList.add('ct-wide'); half = null; } else half = half ? null : f;
+      row.appendChild(f);
+    });
+    if (half) half.classList.add('ct-wide');
   }
 
   /* ---------- parts that must say the same thing ---------- */
@@ -496,6 +524,7 @@
     // reset
     touched.forEach(restore); touched.clear();
     applyLists();
+    placeBoxes();
     document.querySelectorAll('.cms-section[data-cms-gen],.cms-nav-gen').forEach(function (n) { n.remove(); });
     var projNow = content.projects && !content.__default && !IS_PAGE && !IS_CV ? JSON.stringify(content.projects) : '';
     if (projKey && projKey !== projNow && document.querySelector('.projects-grid')) { document.querySelector('.projects-grid').innerHTML = origGrid; var tb = document.querySelector('.filter-tabs'); if (tb) { tb.innerHTML = origTabs; tb.style.display = ''; } projKey = ''; }
@@ -616,7 +645,7 @@
   function about() {
     var parts = {};
     REGIONS.forEach(function (r) { var e = document.getElementById(r); if (e && r !== 'mobile-menu') parts[r] = walk(e); });
-    return { sections: IS_PAGE || IS_CV ? [] : summary(), parts: IS_PAGE ? null : parts, profile: IS_PAGE ? null : profileNow(), cv: IS_CV, cats: window.PortfolioBook && !IS_PAGE && !IS_CV ? window.PortfolioBook.cats() : null };
+    return { sections: IS_PAGE || IS_CV ? [] : summary(), parts: IS_PAGE ? null : parts, profile: IS_PAGE ? null : profileNow(), cv: IS_CV, boxes: boxesFirst, cats: window.PortfolioBook && !IS_PAGE && !IS_CV ? window.PortfolioBook.cats() : null };
   }
   function info(el) {
     var key = el.getAttribute('data-cms-key');
@@ -639,6 +668,7 @@
       if (book && ev.target.closest('.pb-tabs button,.pb-arrow,[data-go]')) return; // turning the pages of the magazine works here too
       ev.preventDefault(); ev.stopPropagation();
       if (book) { post({ type: 'select-project', i: window.PortfolioBook.now() }); return; }
+      if (ev.target.closest('#contact-boxes')) { var one = ev.target.closest('.ct-field'); one = one && one.querySelector('[data-label]'); post({ type: 'select-box', id: one ? one.id.replace('contact-', '') : '' }); return; }
       if (el && el.closest('.sv-name')) el = el.closest('.sv-panel').querySelector('.sv-title');
       if (el) { selected = el.getAttribute('data-cms-key'); mark(selected); post({ type: 'select', info: info(el) }); return; }
       var sec = ev.target.closest('section[id],#header,#footer,#cv');
@@ -697,6 +727,7 @@
   /* ---------- boot ---------- */
   function boot() {
     assignKeys();
+    placeBoxes();
     var g = document.querySelector('.projects-grid'); origGrid = g ? g.innerHTML : '';
     var tb = document.querySelector('.filter-tabs'); origTabs = tb ? tb.innerHTML : '';
     if (EDIT) {

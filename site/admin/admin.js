@@ -50,7 +50,7 @@
     if (!o || typeof o !== 'object') return o;
     if (Array.isArray(o)) return o.map(bare);
     var out = {};
-    Object.keys(o).forEach(function (k) { var v = bare(o[k]); if (v && typeof v === 'object' && !Object.keys(v).length) return; out[k] = v; });
+    Object.keys(o).forEach(function (k) { var v = bare(o[k]); if (v && typeof v === 'object' && !Object.keys(v).length && k !== 'formBoxes') return; out[k] = v; /* no boxes at all is a choice */ });
     return out;
   }
   function dirty() { return JSON.stringify(bare(state.draft)) !== JSON.stringify(bare(JSON.parse(state.saved))); }
@@ -141,6 +141,7 @@
     if (m.type === 'info') { state.info = m.info; if (state.onInfo) state.onInfo(m.info); }
     if (m.type === 'select') { state.info = m.info; state.focus = m.info.key; state.part = m.info.region === 'mobile-menu' ? 'header' : m.info.region; state.find = ''; openTab('content'); }
     if (m.type === 'select-section') { if (m.gen) { state.openSec = m.id; state.secSel = m.id; openTab('sections'); } else { state.part = m.id; state.focus = null; openTab('content'); $('#panel').scrollTop = 0; } }
+    if (m.type === 'select-box') { state.openBox = m.id; openTab('contact'); var fb = $('#form-boxes'); if (fb) ((fb.querySelector('details[open]')) || fb).scrollIntoView({ block: 'center' }); see(false); }
     if (m.type === 'select-project') { var list = state.draft.projects || state.origProjects; state.proj = list[m.i] || null; state.cat = ''; state.find = ''; openTab('projects'); showOpen(); }
   });
   function take(m) {
@@ -148,6 +149,7 @@
     if (m.parts) Object.keys(m.parts).forEach(function (k) { state.parts[k] = m.parts[k]; });
     if (m.profile && !m.cv) state.profile = m.profile;
     if (m.cats) state.cats = m.cats;
+    if (m.boxes) state.boxes = m.boxes;
   }
   function frameMsg(m) { m.cms = true; $('#frame').contentWindow.postMessage(m, location.origin); }
 
@@ -436,11 +438,46 @@
       } else {
         if (state.part === 'portfolio') body.appendChild(h('button', { class: 'btn primary', style: 'margin-bottom:.8rem', text: 'প্রজেক্ট যোগ বা এডিট করুন →', onclick: function () { openTab('projects'); } }));
         if (state.part === 'cv') body.appendChild(h('p', { class: 'muted', text: 'এখানে CV বদলালে “Download PDF” বাটন নতুন CV-টাই PDF করে দেবে। নিজের বানানো PDF থাকলে “যোগাযোগ” ট্যাবে আপলোড করুন।' }));
+        if (state.part === 'contact') body.appendChild(formBoxes());
         if (state.parts[state.part]) nodes(state.parts[state.part], body); else body.appendChild(h('p', { class: 'muted', text: 'লোড হচ্ছে…' }));
       }
       body.querySelectorAll('textarea.auto').forEach(grow);
     }
     draw(); setTimeout(function () { body.querySelectorAll('textarea.auto').forEach(grow); });
+  }
+
+  /* ---------- the contact form's own boxes: add, change, move, remove ---------- */
+  function formBoxes() {
+    var list = clone(state.draft.formBoxes || state.boxes || []), box = h('div', { class: 'group', id: 'form-boxes' });
+    function keep() { state.draft.formBoxes = list; }
+    function redo() { keep(); changed(true); draw(); setTimeout(function () { frameMsg({ type: 'scroll', id: 'contact-form' }); }, 150); }
+    function draw() {
+      box.innerHTML = '';
+      box.appendChild(h('h4', { text: 'ফর্মের ঘর (' + list.length + ')' }));
+      list.forEach(function (it, i) {
+        function b(text, title, off, fn, cls) { return h('button', { class: 'btn sm' + (cls || ''), type: 'button', text: text, title: title, 'aria-label': title, disabled: off, onclick: function (e) { e.preventDefault(); fn(); redo(); } }); }
+        var name = h('span', { class: 'name', text: it.label || 'নাম ছাড়া ঘর' });
+        var d = h('details', { class: 'item', open: state.openBox === it.id }, [h('summary', null, [name,
+          b('↑', 'উপরে', !i, function () { list.splice(i - 1, 0, list.splice(i, 1)[0]); }),
+          b('↓', 'নিচে', i === list.length - 1, function () { list.splice(i + 1, 0, list.splice(i, 1)[0]); }),
+          b('✕', 'মুছুন', false, function () { list.splice(i, 1); }, ' danger')]),
+          F('ঘরের নাম', txt(it, 'label', { after: function () { name.textContent = it.label || 'নাম ছাড়া ঘর'; keep(); } }), 'নাম খালি থাকলে ঘরটা সাইটে দেখাবে না।'),
+          F('ভেতরের হালকা লেখা (উদাহরণ)', txt(it, 'ph', { after: keep })),
+          chk(it, 'req', 'এটা ভরতেই হবে', { after: keep }),
+          chk(it, 'big', 'বড় ঘর (বেশি লেখার জন্য)', { after: keep })]);
+        d.addEventListener('toggle', function () { if (d.open) state.openBox = it.id; else if (state.openBox === it.id) state.openBox = null; });
+        box.appendChild(d);
+      });
+      box.appendChild(h('div', { class: 'row', style: 'margin-top:.4rem' }, [
+        h('button', { class: 'btn sm primary fixed', type: 'button', text: '+ নতুন ঘর', disabled: list.length >= 12, onclick: function () {
+          var it = { id: uid('b'), label: 'New box' }; list.push(it); state.openBox = it.id; redo();
+          var el = box.querySelector('details[open] input'); if (el) { el.focus(); el.select(); }
+        } }),
+        state.draft.formBoxes ? h('button', { class: 'btn sm fixed', type: 'button', text: '↺ শুরুর ঘরগুলো', onclick: function () { if (!confirm('ফর্মের ঘরগুলো শুরুতে যেমন ছিল তেমন করবেন?')) return; delete state.draft.formBoxes; list = clone(state.boxes || []); changed(true); draw(); } }) : null]));
+      box.appendChild(h('span', { class: 'muted', text: 'নাম, ইমেইল আর মেসেজের ঘর সব সময় থাকবে, ওগুলো ছাড়া মেসেজ যাবে না।' }));
+    }
+    draw();
+    return box;
   }
 
   /* ---------- CONTACT tab: one box per address, used everywhere on the site ---------- */
@@ -460,6 +497,7 @@
       p.appendChild(F(n[1], el));
     });
     p.appendChild(h('h3', { style: 'margin-top:1.2rem', text: 'Contact ফর্ম' }));
+    p.appendChild(formBoxes());
     p.appendChild(F('ফর্মের মেসেজ কোন ইমেইলে আসবে', txt(pr, 'formEmail', { type: 'email', ph: (state.profile.email || {}).value || '' }), 'ইমেইল বদলালে প্রথম মেসেজের পর নতুন ঠিকানায় একটা মেইল আসবে। সেখানে একবার “Activate Form” চাপতে হবে।'));
     p.appendChild(F('Telegram-এ মেসেজ আনার Google Script লিংক', txt(pr, 'formHook', { ph: 'https://script.google.com/macros/s/…/exec' }), 'লিংক দেওয়া থাকলে ফর্মের মেসেজ আপনার Telegram আর Gmail-এ যায়।'));
     p.appendChild(h('h3', { style: 'margin-top:1.2rem', text: 'CV' }));

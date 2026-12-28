@@ -521,6 +521,13 @@ document.addEventListener('DOMContentLoaded', () => {
         isValid = false;
       }
 
+      // The boxes of your own (admin: Contact form)
+      const boxes = Array.from(document.querySelectorAll('#contact-boxes [data-label]'));
+      boxes.filter(box => box.required && !box.value.trim()).forEach(box => {
+        showFieldError(box.id, box.id + '-error');
+        isValid = false;
+      });
+
       if (!isValid) return;
 
       const saved = (window.CMS_PROFILE || {}).formEmail;
@@ -528,18 +535,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const chat = document.querySelector('#contact [data-cms-net="whatsapp"]');
       const services = Array.from(document.querySelectorAll('.project-tag.selected'))
         .map(tag => tag.getAttribute('data-tag'));
-      // The two optional links go above the message, so every copy (WhatsApp, Telegram, email) carries them
-      const links = [['Business website', 'contact-site'], ['Social media', 'contact-social']]
-        .map(([label, id]) => [label, document.getElementById(id).value.trim()])
-        .filter(([, value]) => value)
-        .map(([label, value]) => label + ': ' + value + '\n').join('');
+      // Their answers go above the message, so every copy (WhatsApp, Telegram, email) carries them
+      const extra = boxes.filter(box => box.value.trim())
+        .map(box => box.dataset.label + ': ' + box.value.trim() + '\n').join('');
       const payload = {
         name: name,
         email: email,
         subject: document.getElementById('contact-subject').value.trim() || 'New project inquiry',
         budget: (contactForm.querySelector('input[name="budget"]:checked') || {}).value || 'Not specified',
         services: services.join(', ') || 'Not specified',
-        message: (links && links + '\n') + message,
+        message: (extra && extra + '\n') + message,
         _subject: 'New project inquiry from ' + name,
         _template: 'table',
         _captcha: 'false',
@@ -549,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // WhatsApp opens in a new tab with everything filled in; the visitor presses send there.
       // It has to open right in the click, or the browser blocks it. The email below is a second copy.
       const chatUrl = whatsappUrl(chat ? chat.href : '', '*' + payload.subject + '*\nName: ' + name + '\nEmail: ' + email +
-        '\nServices: ' + payload.services + '\nBudget: ' + payload.budget + '\n' + links + '\n' + message.slice(0, 1500));
+        '\nServices: ' + payload.services + '\nBudget: ' + payload.budget + '\n' + extra + '\n' + message.slice(0, 1500));
       if (chatUrl) {
         const tab = window.open(chatUrl, '_blank');
         if (tab) tab.opener = null;
@@ -672,13 +677,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Clear individual field errors on input
-  document.querySelectorAll('.form-input, .form-textarea').forEach(input => {
-    input.addEventListener('input', function () {
-      this.classList.remove('error');
-      const errorEl = this.parentNode.querySelector('.form-error');
-      if (errorEl) errorEl.classList.remove('visible');
-    });
+  // Clear individual field errors on input (the admin's own boxes arrive later, so the page listens)
+  document.addEventListener('input', (e) => {
+    if (!e.target.matches('.form-input, .form-textarea')) return;
+    e.target.classList.remove('error');
+    const errorEl = e.target.parentNode.querySelector('.form-error');
+    if (errorEl) errorEl.classList.remove('visible');
   });
 
   /* ==========================================================
