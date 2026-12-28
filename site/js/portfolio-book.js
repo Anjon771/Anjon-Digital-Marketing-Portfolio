@@ -21,7 +21,10 @@
     'meta-ads': ['#0a5bd0', '#6db4ff', 'meta.svg'],
     'google-ads': ['#1f5fc4', '#6db4ff', 'google-ads.svg'],
     'shopify': ['#3f7414', '#a5dc6a', 'shopify.svg'],
-    'seo': ['#1c6b3c', '#7fdca0', 'google.svg']
+    'seo': ['#1c6b3c', '#7fdca0', 'google.svg'],
+    'social-media-posts': ['#a21caf', '#f08bff', '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><path d="M16.5 7.5h.01"/>'],
+    'posters-flyers': ['#9a5b00', '#ffc861', '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'],
+    'web-banners': ['#0e6f8c', '#6fd6f2', '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h7M6 14h4M16 14h2"/>']
   };
   var FIRST = 'landing-pages'; // the magazine opens on this category
   var OTHER = ['#5b3fd6', '#a996ff', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 5"/>'];
