@@ -29,6 +29,16 @@
   var FIRST = 'landing-pages'; // the magazine opens on this category
   var OTHER = ['#5b3fd6', '#a996ff', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 5"/>'];
 
+  var DESIGN = ['social-media-posts', 'posters-flyers', 'web-banners']; // these show a PSD button on every project
+
+  // the button opens the project's own PSD link; without one the visitor asks for the file on WhatsApp
+  function psd(p) {
+    if (p.file) return { href: p.file, label: 'Download PSD', tip: 'Download the PSD file' };
+    var chat = p.design && document.querySelector('#contact a[href*="wa.link/"], #contact a[href*="wa.me/"], a.social-icon.whatsapp');
+    if (!chat) return null;
+    var text = /wa\.me\//.test(chat.href) && chat.href.indexOf('?') < 0 ? '?text=' + encodeURIComponent('Hi, I would like the PSD file of "' + p.title + '".') : '';
+    return { href: chat.href + text, label: 'Get PSD', tip: 'Ask for this PSD on WhatsApp' };
+  }
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function all(s, r) { return Array.prototype.slice.call(r.querySelectorAll(s)); }
   function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'; } // as in cms.js
@@ -50,6 +60,7 @@
       var small = img.getAttribute('src'), full = img.getAttribute('data-full') || small, href = a && a.getAttribute('href') || '';
       var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '', i: +(card.getAttribute('data-i') || -1), file: card.getAttribute('data-file') || '' };
       if (!/^https?:/.test(p.file)) p.file = '';
+      p.design = DESIGN.indexOf(by[key].from) > -1;
       p.live = /^https?:/.test(href);
       p.kind = /\.(mp4|webm)(\?|$)/i.test(full) ? 'video' : p.live ? 'site' : 'shot';
       // long screenshots have a light copy made for the page; other pictures are used as they are
@@ -67,7 +78,7 @@
   // the small picture is already loaded, so it shows until the sharp one arrives
   function under(p) { var u = p.small; try { u = encodeURI(decodeURI(u)); } catch (e) { /* keep as is */ } return ' style="background-image:url(&quot;' + esc(u) + '&quot;)"'; }
   function left(c, k) {
-    var C = cats[c], p = C.items[k], n = C.items.length, fan = '';
+    var C = cats[c], p = C.items[k], n = C.items.length, fan = '', f = psd(p);
     for (var i = 1; i < 4 && i < n; i++) {
       var j = (k + i) % n, q = C.items[j];
       fan += '<button type="button" class="is-' + q.kind + '" data-go="' + j + '" title="' + esc(q.title) + '" aria-label="Show ' + esc(q.title) + '"' + under(q) + '>' + pic(q, '').replace('<img', '<img loading="lazy"') + '</button>';
@@ -76,7 +87,7 @@
       '<div class="pb-fan"><div>' + fan + '</div></div><h3 class="pb-title">' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p>' +
       '<div class="pb-acts">' + (p.live ? '<a class="pb-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.label || 'View Live') + ' ' + UP + '</a>'
         : '<button type="button" class="pb-btn" data-open>' + (p.kind === 'video' ? 'Watch with sound ' + PLAY : 'See full image ' + WIDE) + '</button>') +
-      (p.file ? '<a class="pb-btn is-file" href="' + esc(p.file) + '" target="_blank" rel="noopener">Download PSD ' + DOWN + '</a>' : '') + '</div></div></div>';
+      (f ? '<a class="pb-btn is-file" href="' + esc(f.href) + '" title="' + f.tip + '" target="_blank" rel="noopener">' + f.label + ' ' + DOWN + '</a>' : '') + '</div></div></div>';
   }
   function right(c, k, on) {
     var C = cats[c], p = C.items[k], film = on && p.kind === 'video' && !still && !saveData;
@@ -146,7 +157,7 @@
     function show() {
       var p = list[i];
       box.setAttribute('aria-label', p.title); box.querySelector('b').textContent = p.title; box.querySelector('i').textContent = cats[c].name + ' \u00b7 ' + (i + 1) + ' / ' + list.length;
-      link.hidden = !p.live && !p.file; if (p.file && !p.live) { link.href = p.file; link.innerHTML = 'Download PSD ' + DOWN; } if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
+      var f = psd(p); link.hidden = !p.live && !f; link.title = f && !p.live ? f.tip : ''; if (f && !p.live) { link.href = f.href; link.innerHTML = f.label + ' ' + DOWN; } if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
       zoom.hidden = p.kind === 'video'; size(false);
       if (p.kind === 'video') pane.innerHTML = '<video src="' + esc(p.full) + '" poster="' + esc(p.small) + '" controls autoplay playsinline></video>';
       else {
