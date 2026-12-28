@@ -528,13 +528,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const chat = document.querySelector('#contact [data-cms-net="whatsapp"]');
       const services = Array.from(document.querySelectorAll('.project-tag.selected'))
         .map(tag => tag.getAttribute('data-tag'));
+      // The two optional links go above the message, so every copy (WhatsApp, Telegram, email) carries them
+      const links = [['Business website', 'contact-site'], ['Social media', 'contact-social']]
+        .map(([label, id]) => [label, document.getElementById(id).value.trim()])
+        .filter(([, value]) => value)
+        .map(([label, value]) => label + ': ' + value + '\n').join('');
       const payload = {
         name: name,
         email: email,
         subject: document.getElementById('contact-subject').value.trim() || 'New project inquiry',
         budget: (contactForm.querySelector('input[name="budget"]:checked') || {}).value || 'Not specified',
         services: services.join(', ') || 'Not specified',
-        message: message,
+        message: (links && links + '\n') + message,
         _subject: 'New project inquiry from ' + name,
         _template: 'table',
         _captcha: 'false',
@@ -544,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // WhatsApp opens in a new tab with everything filled in; the visitor presses send there.
       // It has to open right in the click, or the browser blocks it. The email below is a second copy.
       const chatUrl = whatsappUrl(chat ? chat.href : '', '*' + payload.subject + '*\nName: ' + name + '\nEmail: ' + email +
-        '\nServices: ' + payload.services + '\nBudget: ' + payload.budget + '\n\n' + message.slice(0, 1500));
+        '\nServices: ' + payload.services + '\nBudget: ' + payload.budget + '\n' + links + '\n' + message.slice(0, 1500));
       if (chatUrl) {
         const tab = window.open(chatUrl, '_blank');
         if (tab) tab.opener = null;
@@ -569,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const offerOtherWays = (lead) => {
         if (!formMessage || chatUrl) return;
         const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text, target: '_blank', rel: 'noopener noreferrer' });
-        const body = message + '\n\n' + name + '\n' + email + '\nServices: ' + payload.services + '\nBudget: ' + payload.budget;
+        const body = payload.message + '\n\n' + name + '\n' + email + '\nServices: ' + payload.services + '\nBudget: ' + payload.budget;
         formMessage.className = 'form-message error-msg';
         formMessage.replaceChildren(lead + ' ',
           link('mailto:' + FORM_EMAIL + '?subject=' + encodeURIComponent(payload.subject) + '&body=' + encodeURIComponent(body), 'send it as an email'),
