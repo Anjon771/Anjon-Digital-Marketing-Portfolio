@@ -4,13 +4,15 @@ const BOT_TOKEN = 'PASTE_YOUR_BOT_TOKEN_HERE';
 
 // Run this once, after you have sent any message to your bot. It remembers your chat and sends a test message.
 function setup() {
+  MailApp.getRemainingDailyQuota(); // asks for the Gmail permission now, not on the first real message
+  if (!/^\d+:[\w-]+$/.test(BOT_TOKEN.trim())) { console.log('Gmail is ready. Paste the bot token between the quotes on top and run setup again for Telegram.'); return; }
+  PropertiesService.getScriptProperties().setProperty('BOT_TOKEN', BOT_TOKEN.trim()); // the live form reads it from here
   const updates = telegram_('getUpdates', {}).result || [];
   const chats = updates.filter(function (u) { return u.message && u.message.chat.type === 'private'; });
   if (!chats.length) throw new Error('First open your bot in Telegram, press Start, then run setup again.');
   const chat = chats[chats.length - 1].message.chat;
   PropertiesService.getScriptProperties().setProperty('CHAT_ID', String(chat.id));
   telegram_('sendMessage', { chat_id: chat.id, text: 'Connected. Messages from your portfolio form will arrive here.' });
-  MailApp.getRemainingDailyQuota(); // asks for the Gmail permission now, not on the first real message
   console.log('Connected to: ' + (chat.username || chat.first_name));
 }
 
@@ -35,7 +37,7 @@ function doPost(e) {
 }
 
 function telegram_(method, body) {
-  const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/' + method, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
+  const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + PropertiesService.getScriptProperties().getProperty('BOT_TOKEN') + '/' + method, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
   const j = JSON.parse(r.getContentText());
   if (!j.ok) throw new Error('Telegram: ' + j.description);
   return j;
