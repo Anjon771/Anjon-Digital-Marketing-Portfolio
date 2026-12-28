@@ -562,6 +562,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // Send the message for real. FormSubmit forwards it to FORM_EMAIL.
       // The very first submission sends an activation email to that address:
       // click "Activate Form" in it once, then every message arrives normally.
+      // With a Google Script link set in the admin, that script sends it to Telegram and Gmail first,
+      // and FormSubmit is only the spare.
       // The mail service is sometimes slow or down. Other ways to send are offered
       // after 15 seconds, and the wait ends after 90.
       const offerOtherWays = (lead) => {
@@ -577,18 +579,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const wait = new AbortController();
       const slow = setTimeout(() => offerOtherWays('This is taking longer than usual. You can keep waiting, or'), 15000);
       const tooLong = setTimeout(() => wait.abort(), 90000);
-      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(FORM_EMAIL), {
+      const post = (url, type) => fetch(url, {
         signal: wait.signal,
         keepalive: true, // a phone may switch to WhatsApp at once
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: { 'Content-Type': type, 'Accept': 'application/json' },
         body: JSON.stringify(payload)
       })
-        .then(res => res.json().then(data => ({ ok: res.ok, data: data })))
-        .then(({ ok, data }) => {
-          if (!ok || String(data.success) !== 'true') throw new Error(data.message || 'Send failed');
-          if (!chatUrl) showSent('');
-        })
+        .then(res => res.json().then(data => {
+          if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || 'Send failed');
+        }));
+      const byMail = () => post('https://formsubmit.co/ajax/' + encodeURIComponent(FORM_EMAIL), 'application/json');
+      const hook = String((window.CMS_PROFILE || {}).formHook || '').trim();
+      // Google Script answers plain text only: a JSON type would make the browser ask first, which it refuses
+      const sending = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(hook) ? post(hook, 'text/plain;charset=utf-8').catch(byMail) : byMail();
+      sending
+        .then(() => { if (!chatUrl) showSent(''); })
         .catch(() => offerOtherWays('Sorry, your message could not be sent. Your text is still here:'))
         .finally(() => {
           clearTimeout(slow);

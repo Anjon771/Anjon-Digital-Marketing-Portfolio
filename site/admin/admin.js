@@ -461,6 +461,7 @@
     });
     p.appendChild(h('h3', { style: 'margin-top:1.2rem', text: 'Contact ফর্ম' }));
     p.appendChild(F('ফর্মের মেসেজ কোন ইমেইলে আসবে', txt(pr, 'formEmail', { type: 'email', ph: (state.profile.email || {}).value || '' }), 'ইমেইল বদলালে প্রথম মেসেজের পর নতুন ঠিকানায় একটা মেইল আসবে। সেখানে একবার “Activate Form” চাপতে হবে।'));
+    p.appendChild(F('Telegram-এ মেসেজ আনার Google Script লিংক', txt(pr, 'formHook', { ph: 'https://script.google.com/macros/s/…/exec' }), 'লিংক দেওয়া থাকলে ফর্মের মেসেজ আপনার Telegram আর Gmail-এ যায়।'));
     p.appendChild(h('h3', { style: 'margin-top:1.2rem', text: 'CV' }));
     var file = h('input', { type: 'file', accept: 'application/pdf', hidden: true }), note = h('span', { class: 'muted', text: pr.cv ? pr.cv.split('/').pop() : 'এখন সাইটের আগের PDF আছে' });
     file.addEventListener('change', function () { var f = file.files[0]; file.value = ''; if (!f) return; if (f.size > 10 * 1048576) return toast('PDF ১০ MB-এর কম হতে হবে', true); sendFile(f, f.name, 'application/pdf').then(function (u) { pr.cv = u; changed(true); render(); toast('CV যোগ হয়েছে'); }).catch(function (e) { toast(e.message, true); }); });
