@@ -657,6 +657,7 @@
     c.appendChild(F('ক্যাটাগরি', s));
     c.appendChild(F('লাইভ ওয়েবসাইটের লিংক (না থাকলে খালি রাখুন)', txt(pr, 'href', { ph: 'https://…', after: ensure })));
     c.appendChild(F('বাটনের লেখা', txt(pr, 'linkLabel', { ph: 'View Live', after: ensure })));
+    c.appendChild(F('PSD ডাউনলোড লিংক (Google Drive-এর মতো; খালি থাকলে বাটন দেখাবে না)', txt(pr, 'file', { ph: 'https://…', after: ensure })));
     return c;
   }
   function catBox(list, names, count, ensure) {

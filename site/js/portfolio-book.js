@@ -7,7 +7,7 @@
   var saveData = !!(navigator.connection && navigator.connection.saveData);
   function line(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   function bold(d) { return line('<path d="' + d + '"/>').replace('1.9', '2.4'); }
-  var UP = bold('M7 17 17 7M8 7h9v9'), NEXT = bold('M5 12h14M13 6l6 6-6 6'), PREV = bold('M19 12H5M11 6l-6 6 6 6'), PLAY = bold('M8 5v14l11-7z'), WIDE = bold('M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6'), CROSS = bold('M6 6l12 12M18 6 6 18');
+  var UP = bold('M7 17 17 7M8 7h9v9'), NEXT = bold('M5 12h14M13 6l6 6-6 6'), PREV = bold('M19 12H5M11 6l-6 6 6 6'), PLAY = bold('M8 5v14l11-7z'), DOWN = bold('M12 4v11M7 10.5l5 5 5-5M5 20h14'), WIDE = bold('M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6'), CROSS = bold('M6 6l12 12M18 6 6 18');
   // page colour, icon colour on the dark tab, icon (a file name is a brand logo)
   var LOOK = {
     'ugc-ads': ['#c2410c', '#ff9a62', '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10.5 9 4 3-4 3z"/>'],
@@ -48,7 +48,8 @@
         by[key] = { key: key, at: at, from: own.from || key, name: text(card, '.project-category') || key, color: hue || l[0], tint: hue ? 'color-mix(in srgb,' + hue + ' 50%,#fff)' : l[1], icon: /^[\w./:%-]+$/.test(own.icon || '') ? own.icon : l[2], items: [] }; list.push(by[key]);
       }
       var small = img.getAttribute('src'), full = img.getAttribute('data-full') || small, href = a && a.getAttribute('href') || '';
-      var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '', i: +(card.getAttribute('data-i') || -1) };
+      var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '', i: +(card.getAttribute('data-i') || -1), file: card.getAttribute('data-file') || '' };
+      if (!/^https?:/.test(p.file)) p.file = '';
       p.live = /^https?:/.test(href);
       p.kind = /\.(mp4|webm)(\?|$)/i.test(full) ? 'video' : p.live ? 'site' : 'shot';
       // long screenshots have a light copy made for the page; other pictures are used as they are
@@ -73,8 +74,9 @@
     }
     return '<div class="pb-page pb-l" style="--c:' + C.color + '"><div class="pb-text"><div class="pb-kind"><span class="pb-ic">' + icon(C) + '</span>' + esc(C.name) + '<b>' + (k + 1) + ' / ' + n + '</b></div>' +
       '<div class="pb-fan"><div>' + fan + '</div></div><h3 class="pb-title">' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p>' +
-      (p.live ? '<a class="pb-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.label || 'View Live') + ' ' + UP + '</a>'
-        : '<button type="button" class="pb-btn" data-open>' + (p.kind === 'video' ? 'Watch with sound ' + PLAY : 'See full image ' + WIDE) + '</button>') + '</div></div>';
+      '<div class="pb-acts">' + (p.live ? '<a class="pb-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.label || 'View Live') + ' ' + UP + '</a>'
+        : '<button type="button" class="pb-btn" data-open>' + (p.kind === 'video' ? 'Watch with sound ' + PLAY : 'See full image ' + WIDE) + '</button>') +
+      (p.file ? '<a class="pb-btn is-file" href="' + esc(p.file) + '" target="_blank" rel="noopener">Download PSD ' + DOWN + '</a>' : '') + '</div></div></div>';
   }
   function right(c, k, on) {
     var C = cats[c], p = C.items[k], film = on && p.kind === 'video' && !still && !saveData;
@@ -144,7 +146,7 @@
     function show() {
       var p = list[i];
       box.setAttribute('aria-label', p.title); box.querySelector('b').textContent = p.title; box.querySelector('i').textContent = cats[c].name + ' \u00b7 ' + (i + 1) + ' / ' + list.length;
-      link.hidden = !p.live; if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
+      link.hidden = !p.live && !p.file; if (p.file && !p.live) { link.href = p.file; link.innerHTML = 'Download PSD ' + DOWN; } if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
       zoom.hidden = p.kind === 'video'; size(false);
       if (p.kind === 'video') pane.innerHTML = '<video src="' + esc(p.full) + '" poster="' + esc(p.small) + '" controls autoplay playsinline></video>';
       else {

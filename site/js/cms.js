@@ -382,7 +382,7 @@
       return {
         title: (c.querySelector('.project-title') || {}).textContent || '', desc: (c.querySelector('.project-description') || {}).textContent || '',
         category: (c.querySelector('.project-category') || {}).textContent || '', image: img ? img.getAttribute('src') : '',
-        linkLabel: a ? a.textContent.trim() : '', href: a ? a.getAttribute('href') : '#contact', service: a ? a.getAttribute('data-service') || '' : ''
+        linkLabel: a ? a.textContent.trim() : '', href: a ? a.getAttribute('href') : '#contact', service: a ? a.getAttribute('data-service') || '' : '', file: c.getAttribute('data-file') || ''
       };
     });
   }
@@ -406,7 +406,7 @@
         if (/^https?:/.test(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener'; }
         fixHref(a); info.appendChild(a);
       }
-      var card = h('div', { class: 'project-card reveal reveal-delay-' + ((i % 3) + 1), 'data-category': ck, 'data-cms-gen': '1', 'data-i': i }, [wrap, info]);
+      var card = h('div', { class: 'project-card reveal reveal-delay-' + ((i % 3) + 1), 'data-category': ck, 'data-cms-gen': '1', 'data-i': i, 'data-file': /^https?:/.test(p.file || '') ? p.file : null }, [wrap, info]);
       grid.appendChild(card); reveal(card);
     });
     var oldMore = document.querySelector('.cms-more-wrap'); if (oldMore) oldMore.remove();

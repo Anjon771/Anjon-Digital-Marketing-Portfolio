@@ -2469,6 +2469,9 @@ body.light-mode .mobile-menu .nav-link { color: var(--text-primary); }
 .pb-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 99px; background: var(--c); color: #fff; font: 600 14.5px var(--font-heading); white-space: nowrap; transition: transform .3s var(--e), filter .3s; }
 .pb-btn:hover { transform: translateY(-2px); filter: brightness(1.12); color: #fff; }
 .pb-btn svg { width: 16px; height: 16px; }
+.pb-acts { display: flex; flex-wrap: wrap; gap: 10px; max-width: 100%; flex: none; }
+.pb-btn.is-file { background: transparent; color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
+.pb-btn.is-file:hover { background: var(--c); color: #fff; }
 /* the next three projects, like prints laid on the page */
 .pb-fan { flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; margin: 14px 0 16px; }
 .pb-fan > div { --q: min(86cqh, 46cqw); display: flex; justify-content: center; height: var(--q); }
@@ -2592,6 +2595,7 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
   .pb-text p { max-width: none; font-size: 12.5px; line-height: 1.4; margin-bottom: 11px; }
   .pb-btn { width: 100%; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; font-size: 13px; flex: none; }
   .pb-btn svg { width: 14px; height: 14px; }
+  .pb-acts { width: 100%; gap: 7px; }
   .pb-shot button span { right: 8px; bottom: 8px; padding: 8px 11px; font-size: 12px; gap: 6px; }
   .pb-shot button svg { width: 13px; height: 13px; }
   .pb-view-top { padding: 8px 10px; gap: 8px; }
@@ -2626,6 +2630,8 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
   .pb-text { padding-inline: 10px; }
   .pb-text p { font-size: 12px; }
   .pb-btn { font-size: 12px; }
+  .pb-tabs { gap: 6px; }
+  .pb-tabs button, .pb-tabs button:hover, .pb-tabs .is-on, .pb-tabs .is-on:hover { height: 60px; min-height: 60px; font-size: 10.5px; gap: 2px; }
   .pb-btn svg { display: none; }
 }
 /* smallest phones: the menu button stays fully on screen */
