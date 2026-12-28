@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, true);
   };
   if (!prefersReducedMotion && !inEditor && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const own = document.currentScript.src; // phones never download it
+    const own = document.querySelector('script[src*="/main.js"]').src; // phones never download it
     const lenis = Object.assign(document.createElement('script'), { src: own.replace('main.js', 'vendor/lenis.min.js'), onload: softWheel });
     document.head.appendChild(lenis);
   }

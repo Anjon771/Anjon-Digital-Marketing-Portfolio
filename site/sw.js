@@ -19,7 +19,8 @@ self.addEventListener('fetch', (e) => {
 // The network has three seconds; after that the page of the last visit is shown.
 async function page(e, req) {
   const store = await caches.open(STORE);
-  const fresh = fetch(req).then((r) => { if (r.ok && !r.redirected) e.waitUntil(store.put(HOME, r.clone())); return r; });
+  // no-cache: a page changed a minute ago is shown changed (the server only answers "same as before" if it is)
+  const fresh = fetch(req.url, { cache: 'no-cache' }).then((r) => { if (r.ok && !r.redirected) e.waitUntil(store.put(HOME, r.clone())); return r; });
   e.waitUntil(fresh.catch(() => {}));
   const old = await store.match(HOME);
   if (!old) return fresh;
