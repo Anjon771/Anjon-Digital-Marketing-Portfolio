@@ -15,6 +15,7 @@
   var VAULT = 'cms-admin-key';
   var SKIP = ' [skip netlify]';
   var EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf' };
+  var FILES = /\.(psd|ai|eps|zip|rar|7z|pdf|docx|pptx|xlsx)$/i; // files a visitor can download; their browser type is often empty
   var token = '', loadedSha = null, defaults = {}, pending = {};
 
   function fail(msg, status, code) { var e = new Error(msg); e.status = status || 0; e.data = { error: code || msg }; return e; }
@@ -30,6 +31,7 @@
       if (r.ok) return r.json();
       if (r.status === 401) throw fail('GitHub key-টা কাজ করছে না বা মেয়াদ শেষ। নতুন key দিন।', 401, 'bad_key');
       if (r.status === 403) throw fail('এই key দিয়ে সেভ করার অনুমতি নেই (Contents: Read and write লাগবে)।', 403, 'no_access');
+      if (r.status === 413 || (r.status === 422 && path === '/git/blobs')) throw fail('ফাইলটা GitHub-এর জন্য বেশি বড়। Google Drive লিংক দিন।', r.status);
       throw fail('GitHub error ' + r.status, r.status);
     });
   }
@@ -106,11 +108,11 @@
     if (path === '/content' && method === 'GET') return loadContent();
     if (path === '/content') return commit(withoutDefaults(body));
     if (path === '/upload') {
-      var ext = EXT[body.type];
+      var own = body.file && FILES.exec(body.name || ''), ext = own ? own[1].toLowerCase() : EXT[body.type];
       if (!ext) return Promise.reject(fail('শুধু ছবি (png, jpg, webp, gif, svg) ভিডিও (mp4, webm) বা PDF দেওয়া যাবে।'));
       var base = String(body.name || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
       var url = 'assets/uploads/' + Date.now().toString(36) + '-' + base + '.' + ext;
-      pending[url] = { data: body.data, view: URL.createObjectURL(new Blob([fromB64(body.data)], { type: body.type })) };
+      pending[url] = { data: body.data, view: URL.createObjectURL(new Blob([fromB64(body.data)], { type: body.type || 'application/octet-stream' })) };
       return Promise.resolve({ ok: true, url: url });
     }
     if (path === '/media') return gh('/contents/' + UPLOADS + '?ref=' + BRANCH).then(function (l) {

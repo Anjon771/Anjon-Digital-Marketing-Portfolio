@@ -214,7 +214,7 @@
     });
     return F(label, h('div', { class: 'img-row' }, [th, inp, h('button', { class: 'btn sm', type: 'button', text: 'আপলোড', onclick: function () { file.click(); } }), file]));
   }
-  var MAX_VIDEO_MB = 20;
+  var MAX_VIDEO_MB = 20, MAX_FILE_MB = 25, FILE_TYPES = '.psd,.ai,.eps,.zip,.rar,.7z,.pdf,.docx,.pptx,.xlsx';
   function videoFrame(f) {
     return new Promise(function (resolve, reject) {
       var v = document.createElement('video'), u = URL.createObjectURL(f);
@@ -230,11 +230,11 @@
       v.src = u;
     });
   }
-  function sendFile(blob, name, type) {
+  function sendFile(blob, name, type, file) {
     return new Promise(function (resolve, reject) {
       var r = new FileReader();
       r.onerror = function () { reject(new Error('ফাইলটা পড়া যায়নি')); };
-      r.onload = function () { api('/upload', { method: 'POST', body: { name: name, type: type, data: String(r.result).split(',')[1] } }).then(function (j) { resolve(j.url); }, reject); };
+      r.onload = function () { api('/upload', { method: 'POST', body: { name: name, type: type, file: !!file, data: String(r.result).split(',')[1] } }).then(function (j) { resolve(j.url); }, reject); };
       r.readAsDataURL(blob);
     });
   }
@@ -635,6 +635,19 @@
     });
     filter();
   }
+  // the file a visitor can download from this project: uploaded here, or a link
+  function fileRow(pr, ensure) {
+    var pick = h('input', { type: 'file', accept: FILE_TYPES, hidden: true });
+    pick.addEventListener('change', function () {
+      var f = pick.files[0]; pick.value = ''; if (!f) return;
+      if (FILE_TYPES.split(',').indexOf((/\.\w+$/.exec(f.name) || [''])[0].toLowerCase()) < 0) return toast('এই ধরনের ফাইল দেওয়া যাবে না', true);
+      if (f.size > MAX_FILE_MB * 1048576) return toast('ফাইলটা ' + Math.ceil(f.size / 1048576) + ' MB। ' + MAX_FILE_MB + ' MB-এর বেশি হলে Google Drive-এ রেখে লিংক দিন।', true);
+      toast('ফাইল পড়া হচ্ছে…');
+      sendFile(f, f.name, f.type, true).then(function (u) { ensure(); pr.file = u; changed(true); render(); toast('ফাইল যোগ হয়েছে। লাইভে নিতে সেভ করুন।'); }).catch(function (e) { toast(e.message, true); });
+    });
+    return h('div', { class: 'img-row' }, [txt(pr, 'file', { ph: 'https://…', after: ensure }), GH ? h('button', { class: 'btn sm', type: 'button', text: 'ফাইল আপলোড', onclick: function () { pick.click(); } }) : null,
+      pr.file ? h('button', { class: 'btn sm danger', type: 'button', text: 'বাদ দিন', onclick: function () { ensure(); delete pr.file; changed(true); render(); } }) : null, pick]);
+  }
   function projForm(pr, names, ensure) {
     var c = h('div', { class: 'proj-b' }), film = /\.(mp4|webm)(\?|$)/i.test(pr.full || ''), file = h('input', { type: 'file', accept: 'image/*', hidden: true }), vid = h('input', { type: 'file', accept: 'video/mp4,video/webm', hidden: true });
     file.addEventListener('change', function () { var f = file.files[0]; file.value = ''; if (!f) return; toast('ছবি তৈরি হচ্ছে…'); projectPicture(f).then(function (x) { ensure(); pr.image = x.image; if (!film) pr.full = x.full; changed(true); render(); toast('ছবি যোগ হয়েছে'); }).catch(function (e) { toast(e.message, true); }); });
@@ -657,7 +670,7 @@
     c.appendChild(F('ক্যাটাগরি', s));
     c.appendChild(F('লাইভ ওয়েবসাইটের লিংক (না থাকলে খালি রাখুন)', txt(pr, 'href', { ph: 'https://…', after: ensure })));
     c.appendChild(F('বাটনের লেখা', txt(pr, 'linkLabel', { ph: 'View Live', after: ensure })));
-    c.appendChild(F('PSD ডাউনলোড লিংক (Google Drive-এর মতো; খালি থাকলে গ্রাফিক ডিজাইনের বাটন আপনার WhatsApp খোলে)', txt(pr, 'file', { ph: 'https://…', after: ensure })));
+    c.appendChild(F('ডাউনলোড ফাইল: PSD, ZIP, PDF… (' + MAX_FILE_MB + ' MB পর্যন্ত, বড় হলে Google Drive লিংক)', fileRow(pr, ensure)));
     return c;
   }
   function catBox(list, names, count, ensure) {
@@ -733,7 +746,7 @@
     var media = h('div', { class: 'media' }); p.appendChild(media);
     api('/media').then(function (j) {
       if (!j.items.length) media.replaceWith(h('p', { class: 'muted', text: 'এখনো কিছু আপলোড হয়নি।' }));
-      j.items.forEach(function (m) { media.appendChild(h('figure', null, [/\.(mp4|webm)$/.test(m.url) ? h('video', { src: viewUrl(m.url), muted: true, preload: 'metadata' }) : /\.pdf$/.test(m.url) ? h('p', { class: 'muted', text: 'PDF' }) : h('img', { src: viewUrl(m.url), alt: '', loading: 'lazy' }), h('figcaption', null, [h('button', { class: 'btn sm', text: 'লিংক কপি', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(GH ? m.url : location.origin + m.url); toast('লিংক কপি হয়েছে'); } }), h('button', { class: 'btn sm danger', text: '✕', title: 'Delete', onclick: function () { if (confirm('এই ফাইল মুছবেন? সাইটে ব্যবহার হলে সেখানে আর দেখা যাবে না।')) api('/media/' + m.id, { method: 'DELETE' }).then(render); } })])])); });
+      j.items.forEach(function (m) { media.appendChild(h('figure', null, [/\.(mp4|webm)$/.test(m.url) ? h('video', { src: viewUrl(m.url), muted: true, preload: 'metadata' }) : /\.(psd|ai|eps|zip|rar|7z|pdf|docx|pptx|xlsx)$/.test(m.url) ? h('p', { class: 'muted', text: m.url.split('.').pop().toUpperCase() }) : h('img', { src: viewUrl(m.url), alt: '', loading: 'lazy' }), h('figcaption', null, [h('button', { class: 'btn sm', text: 'লিংক কপি', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(GH ? m.url : location.origin + m.url); toast('লিংক কপি হয়েছে'); } }), h('button', { class: 'btn sm danger', text: '✕', title: 'Delete', onclick: function () { if (confirm('এই ফাইল মুছবেন? সাইটে ব্যবহার হলে সেখানে আর দেখা যাবে না।')) api('/media/' + m.id, { method: 'DELETE' }).then(render); } })])])); });
     });
     p.appendChild(h('h3', { style: 'margin-top:1.4rem', text: 'আগের সেভগুলো' }));
     var hist = h('div'); p.appendChild(hist);

@@ -33,7 +33,10 @@
 
   // the button opens the project's own PSD link; without one the visitor asks for the file on WhatsApp
   function psd(p) {
-    if (p.file) return { href: p.file, label: 'Download PSD', tip: 'Download the PSD file' };
+    if (p.file) {
+      var ext = (/assets\/uploads\/.*\.(\w+)$/.exec(p.file) || [])[1], what = ext ? ext.toUpperCase() : p.design ? 'PSD' : 'File';
+      return { href: p.file, label: 'Download ' + what, tip: 'Download the ' + (ext || p.design ? what + ' file' : 'file'), save: !!ext };
+    }
     var chat = p.design && document.querySelector('#contact a[href*="wa.link/"], #contact a[href*="wa.me/"], a.social-icon.whatsapp');
     if (!chat) return null;
     var text = /wa\.me\//.test(chat.href) && chat.href.indexOf('?') < 0 ? '?text=' + encodeURIComponent('Hi, I would like the PSD file of "' + p.title + '".') : '';
@@ -59,7 +62,7 @@
       }
       var small = img.getAttribute('src'), full = img.getAttribute('data-full') || small, href = a && a.getAttribute('href') || '';
       var p = { title: text(card, '.project-title'), desc: text(card, '.project-description'), small: small, full: full, href: href, label: a ? a.textContent.trim() : '', i: +(card.getAttribute('data-i') || -1), file: card.getAttribute('data-file') || '' };
-      if (!/^https?:/.test(p.file)) p.file = '';
+      if (!/^(https?:|blob:|\/|assets\/)/.test(p.file)) p.file = '';
       p.design = DESIGN.indexOf(by[key].from) > -1;
       p.live = /^https?:/.test(href);
       p.kind = /\.(mp4|webm)(\?|$)/i.test(full) ? 'video' : p.live ? 'site' : 'shot';
@@ -87,7 +90,7 @@
       '<div class="pb-fan"><div>' + fan + '</div></div><h3 class="pb-title">' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p>' +
       '<div class="pb-acts">' + (p.live ? '<a class="pb-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.label || 'View Live') + ' ' + UP + '</a>'
         : '<button type="button" class="pb-btn" data-open>' + (p.kind === 'video' ? 'Watch with sound ' + PLAY : 'See full image ' + WIDE) + '</button>') +
-      (f ? '<a class="pb-btn is-file" href="' + esc(f.href) + '" title="' + f.tip + '" target="_blank" rel="noopener">' + f.label + ' ' + DOWN + '</a>' : '') + '</div></div></div>';
+      (f ? '<a class="pb-btn is-file" href="' + esc(f.href) + '" title="' + f.tip + '"' + (f.save ? ' download' : ' target="_blank" rel="noopener"') + '>' + f.label + ' ' + DOWN + '</a>' : '') + '</div></div></div>';
   }
   function right(c, k, on) {
     var C = cats[c], p = C.items[k], film = on && p.kind === 'video' && !still && !saveData;
@@ -157,7 +160,7 @@
     function show() {
       var p = list[i];
       box.setAttribute('aria-label', p.title); box.querySelector('b').textContent = p.title; box.querySelector('i').textContent = cats[c].name + ' \u00b7 ' + (i + 1) + ' / ' + list.length;
-      var f = psd(p); link.hidden = !p.live && !f; link.title = f && !p.live ? f.tip : ''; if (f && !p.live) { link.href = f.href; link.innerHTML = f.label + ' ' + DOWN; } if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
+      var f = psd(p); link.hidden = !p.live && !f; link.title = f && !p.live ? f.tip : ''; if (f && !p.live) { link.href = f.href; link.innerHTML = f.label + ' ' + DOWN; } link.toggleAttribute('download', !!(f && f.save && !p.live)); if (p.live) { link.href = p.href; link.innerHTML = esc(p.label || 'View Live') + ' ' + UP; }
       zoom.hidden = p.kind === 'video'; size(false);
       if (p.kind === 'video') pane.innerHTML = '<video src="' + esc(p.full) + '" poster="' + esc(p.small) + '" controls autoplay playsinline></video>';
       else {

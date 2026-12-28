@@ -406,7 +406,7 @@
         if (/^https?:/.test(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener'; }
         fixHref(a); info.appendChild(a);
       }
-      var card = h('div', { class: 'project-card reveal reveal-delay-' + ((i % 3) + 1), 'data-category': ck, 'data-cms-gen': '1', 'data-i': i, 'data-file': /^https?:/.test(p.file || '') ? p.file : null }, [wrap, info]);
+      var card = h('div', { class: 'project-card reveal reveal-delay-' + ((i % 3) + 1), 'data-category': ck, 'data-cms-gen': '1', 'data-i': i, 'data-file': /^(https?:|assets\/|blob:)/.test(p.file || '') ? safeUrl(p.file) || null : null }, [wrap, info]);
       grid.appendChild(card); reveal(card);
     });
     var oldMore = document.querySelector('.cms-more-wrap'); if (oldMore) oldMore.remove();
