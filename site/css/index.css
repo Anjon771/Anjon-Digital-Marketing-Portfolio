@@ -2648,3 +2648,58 @@ body.light-mode .pb-strip .is-on, body.light-mode .pb-strip button:hover { opaci
 }
 /* smallest phones: the menu button stays fully on screen */
 @media (max-width: 345px) { .header .container { padding-inline: 10px; } .header .nav { gap: .5rem; } .header .logo { font-size: 1.05rem; gap: 6px; } .header .btn-sm svg { display: none; } }
+
+/* ============================================================
+   PHONES: tighter rhythm, nothing wider or smaller than a thumb needs
+   ============================================================ */
+@media (max-width: 640px) {
+  /* first screen: photo, name, one line, both buttons */
+  .hero { padding-top: calc(var(--header-height) + 1rem); padding-bottom: 2rem; }
+  .hero .container { gap: 1.5rem; }
+  .hero-photo-wrapper { width: 190px; height: 214px; }
+  .hero-tagline { font-size: 1.06rem; margin-bottom: .75rem; text-wrap: balance; }
+  .hero-description { font-size: .95rem; line-height: 1.6; margin-bottom: 1.35rem; }
+  .hero-buttons { display: grid; grid-template-columns: 1.25fr 1fr; gap: .7rem; width: 100%; max-width: 400px; margin-inline: auto; }
+  .hero-buttons .btn { width: 100%; min-height: 48px; padding-inline: .5rem; justify-content: center; white-space: nowrap; }
+  .tech-strip { margin-top: 1.75rem; }
+
+  /* headings sit closer to what they belong to */
+  .section-heading { margin-bottom: .9rem; text-wrap: balance; }
+  .section-divider { margin-bottom: 1.75rem; }
+  .tm-left .section-heading { max-width: none; font-size: clamp(1.7rem, 8vw, 2.1rem); }
+
+  /* reviews: the flying star no longer needs half a screen */
+  .tm { gap: 24px; }
+  .tm-left { padding-top: 56px; }
+  .tm-fly { width: 120px; height: 72px; left: auto; right: 4px; top: -8px; }
+
+  /* contact */
+  .ct-side { padding-block: 1.35rem; }
+  .ct-intro { margin: 1rem 0 1.1rem; font-size: 1rem; }
+  .ct-way-text span { font-size: clamp(.78rem, 3.6vw, .875rem); }
+  .ct-status { font-size: .85rem; }
+  .ct-follow { padding-top: 1.25rem; }
+  .ct-form .tag-container { gap: .5rem; }
+  .ct-form .project-tag { min-height: 42px; padding: .5rem .8rem; font-size: .84rem; }
+  .ct-form .form-input, .ct-form .form-textarea { font-size: 16px; } /* smaller text makes an iPhone zoom in */
+
+  /* footer: every link and icon easy to hit */
+  .ft-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
+  .ft-nav { flex-wrap: nowrap; align-self: stretch; justify-content: space-between; }
+  .ft-link { margin: 0; padding: .65rem 0; font-size: clamp(.75rem, 3.5vw, .875rem); }
+  .ft-bar .social-icons { justify-content: center; gap: .3rem; }
+  .ft-bar .social-icon { width: clamp(32px, 9.6vw, 38px); height: clamp(32px, 9.6vw, 38px); }
+  .ft-bar .social-icon svg { width: 16px; height: 16px; }
+  .footer-bottom { gap: .1rem; }
+  .ft-bottom-right { align-items: center; }
+  .footer-credit { margin: 0; }
+  .admin-link { display: inline-block; padding: .6rem .2rem; }
+  .ft-top-btn { width: 40px; height: 40px; }
+}
+@media (max-width: 345px) {
+  .ct-way { gap: .55rem; padding-inline: .6rem; }
+  .ct-way-text span { font-size: .72rem; letter-spacing: -.02em; }
+  .ct-way > svg { width: 16px; }
+  .ct-socials { justify-content: space-between; gap: .4rem; }
+  .ft-bar .social-icons { gap: .2rem; }
+}
